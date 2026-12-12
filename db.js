@@ -54,6 +54,20 @@ if(SITE=='client'){
   }).catch(function(e){PIN='';err=/forbidden/.test(e.message||'')?'Неверный PIN':'Нет связи с базой. Проверьте интернет.'}).then(render)};
  setInterval(function(){refresh(false)},15000);
  document.addEventListener('visibilitychange',function(){if(!document.hidden)refresh(false)});
+
+ var VAPID="BD7UOKXso8TVlWmr1qxqWmPpeeT3EBWNiRYrD-lIq0ksY6Iyx_DO2FgxqW3aT4DkwC4-uV1GwqyXRj-zbdrDcl0";
+ function b64(x){var p='='.repeat((4-x.length%4)%4),r=atob((x+p).replace(/-/g,'+').replace(/_/g,'/')),o=new Uint8Array(r.length);for(var i=0;i<r.length;i++)o[i]=r.charCodeAt(i);return o}
+ function pushOn(){try{return 'Notification' in window&&Notification.permission=='granted'&&localStorage.getItem('craft_push')=='1'}catch(e){return false}}
+ window.enablePush=function(){
+  if(!('serviceWorker' in navigator)||!('PushManager' in window)||!('Notification' in window)){toast('Здесь уведомления недоступны. На iPhone сначала добавьте сайт «На экран Домой» и откройте с иконки.');return}
+  Notification.requestPermission().then(function(p){if(p!='granted')throw new Error('denied');return navigator.serviceWorker.ready})
+  .then(function(reg){return reg.pushManager.getSubscription().then(function(s){return s||reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64(VAPID)})})})
+  .then(function(sub){return rpc('staff_save_push',{p_pin:PIN,p_sub:sub.toJSON()})})
+  .then(function(){try{localStorage.setItem('craft_push','1')}catch(e){}toast('✅ Уведомления включены');render()})
+  .catch(function(e){toast(e.message=='denied'?'Уведомления запрещены в настройках браузера':'Не удалось включить уведомления')})};
+ function pushCard(){return pushOn()?'<p class="sub" style="margin:14px 0 0">🔔 Уведомления о новых записях включены на этом устройстве</p>':'<div class="card" style="margin-top:14px"><b>🔔 Уведомления о новых записях</b><p class="sub" style="margin:4px 0 8px">Получайте сообщение на телефон или компьютер, даже когда сайт закрыт.</p><button class="btn sm" onclick="craftDb.enablePush()">Включить уведомления</button></div>'}
+ var _mn=mvNote;mvNote=function(){return pushCard()+_mn()};
+ if(SITE=='owner'){var _ov=overview;overview=function(){return pushCard()+_ov()}}
  setSt=function(id,st){
   B.forEach(function(b){if(b.id==id)b.st=st});render();
   rpc('staff_set_status',{p_pin:PIN,p_id:id,p_st:st}).catch(function(){toast('Не удалось сохранить, обновляю…')}).then(function(){return refresh(true)})};
@@ -81,6 +95,6 @@ if(SITE=='client'){
    rpc('owner_set_pins',{p_pin:PIN,p_new_owner:o,p_new_admin:a}).then(function(){if(o)PIN=o;ac={o:'',a:'',e:'',ok:'PIN-коды сохранены'}}).catch(function(){ac.e='Не удалось сохранить PIN. Он не должен совпадать с другим PIN.'}).then(render)};
  }
 }
-window.craftDb={site:SITE,rpc:rpc};
+window.craftDb={site:SITE,rpc:rpc,enablePush:window.enablePush};
 render();
 })();
