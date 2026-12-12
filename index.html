@@ -210,5 +210,6 @@ function render(){if(!staff)tab='c';
 resetF();load();render();
 window.addEventListener('storage',function(e){if(e.key==KEY){var n=B.length;load();if(B.length>n){var b=B[B.length-1];toast('🔔 Новая запись: '+b.name+', '+b.t+', '+mn(b.m))}render()}});
 </script>
+<script src="db.js"></script>
 </body>
 </html>
