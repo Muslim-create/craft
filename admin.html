@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Craft Админ — кабинет администратора</title>
+<meta name="claude:search" content="Кабинет администратора барбершопа Craft в Алматы. Вход по PIN. Расписание на день, кнопки «Пришёл» и «Отмена», запись клиентов вручную. Тёмный люкс-стиль с золотом.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Craft Админ">
+<meta name="theme-color" content="#0d0c0a">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Jost:wght@400;500;600&display=swap">
+<style>
+:root{--bg:#efece6;--card:#faf8f4;--tx:#1c1a16;--mut:#7a7366;--ac:#8a6a2f;--acx:#fff;--line:#d9d2c3;--ok:#2d7a4f;--bad:#b3392f;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0d0c0a;--card:#171511;--tx:#f1ebdd;--mut:#a39a86;--ac:#c9a45c;--acx:#15110a;--line:#2c2820;--ok:#6fcf9a;--bad:#ef7d72}}
+:root[data-theme="dark"]{--bg:#0d0c0a;--card:#171511;--tx:#f1ebdd;--mut:#a39a86;--ac:#c9a45c;--acx:#15110a;--line:#2c2820;--ok:#6fcf9a;--bad:#ef7d72}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.5 Jost,system-ui,-apple-system,"Segoe UI",sans-serif}
+.pole{height:3px;background:linear-gradient(90deg,transparent,#c9a45c,transparent)}
+.wrap{max-width:720px;margin:0 auto;padding:14px 14px 40px}
+h1,h2{font-family:"Cormorant Garamond",Georgia,serif;font-weight:700;margin:0}h1{font-size:32px}h2{font-size:25px;margin:22px 0 10px}
+.sub{color:var(--mut);margin:2px 0 12px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
+.tabs{display:flex;gap:6px;background:var(--card);border:1px solid var(--line);padding:4px;border-radius:12px;position:sticky;top:env(safe-area-inset-top,0px);z-index:5;overflow-x:auto}
+.tabs button{flex:1;border:0;background:none;color:var(--mut);padding:10px 8px;border-radius:9px;font:600 14px Jost,sans-serif;cursor:pointer;white-space:nowrap}
+.tabs button.on{background:var(--tx);color:var(--bg)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:12px}
+input{width:100%;padding:12px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:var(--tx);font:16px Jost,sans-serif;margin-bottom:8px}
+.btn{width:100%;border:0;background:var(--ac);color:var(--acx);padding:14px;border-radius:12px;font:700 16px Jost,sans-serif;cursor:pointer}
+.btn.sm{width:auto;padding:7px 11px;font-size:13px;border-radius:8px}.btn.gh{background:none;border:1.5px solid var(--line);color:var(--tx)}
+.err{color:var(--bad);font-size:14px;margin:0 0 8px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px}
+.kpi b{display:block;font:700 27px "Cormorant Garamond",Georgia,serif}.kpi span{color:var(--mut);font-size:13px}
+.good{color:var(--ok)}.bad{color:var(--bad)}
+.ln{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid var(--line)}.ln:last-child{border:0}.ln span:first-child{color:var(--mut)}
+.ln.tot{font-weight:700}.ln.tot span:first-child{color:var(--tx)}
+.fld{display:flex;align-items:center;gap:10px;margin-bottom:8px}.fld label{flex:1;color:var(--mut);font-size:14px}.fld input{width:130px;margin:0;text-align:right}
+.bars{display:flex;align-items:flex-end;gap:4px;height:120px}.bars div{flex:1;background:var(--ac);border-radius:4px 4px 0 0;min-height:3px}
+.lbl{display:flex;gap:4px;font-size:10px;color:var(--mut)}.lbl span{flex:1;text-align:center}
+.row{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}.row:last-child{border:0}
+.row .t{font:700 22px "Cormorant Garamond",Georgia,serif;min-width:58px}.row .i{flex:1;min-width:0}.row .i b,.row .i span{display:block}.row .i span{color:var(--mut);font-size:13px}
+.tag{font-size:12px;font-weight:700;padding:3px 8px;border-radius:20px;border:1px solid currentColor}.cancel{color:var(--mut);text-decoration:line-through}
+.msg{padding:9px 12px;border-radius:12px;margin:6px 0;max-width:90%;font-size:15px;white-space:pre-line}.msg.me{background:var(--ac);color:var(--acx);margin-left:auto}.msg.bot{background:var(--bg);border:1px solid var(--line)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}.chip{border:1.5px solid var(--line);background:var(--card);color:var(--tx);padding:8px 12px;border-radius:10px;font:500 14px Jost,sans-serif;cursor:pointer}
+.login{max-width:360px;margin:60px auto 0;text-align:center}
+.toast{position:fixed;left:12px;right:12px;bottom:calc(14px + env(safe-area-inset-bottom,0px));background:var(--tx);color:var(--bg);padding:12px 14px;border-radius:12px;transform:translateY(200%);transition:transform .3s;z-index:20}.toast.show{transform:none}</style>
+<link rel="manifest" href="manifest-admin.json"><link rel="apple-touch-icon" href="icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Админ"><meta name="theme-color" content="#0d0c0a"><script>if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js").catch(function(){})</script>
+<meta name="robots" content="noindex,nofollow">
+</head>
+<body>
+<div class="pole"></div>
+<div class="wrap" id="app"></div>
+<div id="toast" class="toast"></div>
+<script>
+var S=[{id:1,n:'Мужская стрижка',p:4000},{id:2,n:'Борода',p:3000},{id:3,n:'Стрижка + борода',p:6500},{id:4,n:'Королевское бритьё',p:4000},{id:5,n:'Детская стрижка',p:3500}];
+var M=[{id:1,n:'Данияр'},{id:2,n:'Ернар'},{id:3,n:'Алихан'}];
+var T=['11:00','12:00','13:00','14:00','15:00','16:00','17:00','18:00','19:00','20:00'];
+var KEY='craft_staff_v1',CK='craft_cfg_v1',B=[],C,role=null,tab='z',pin='',err='',ad=0,msgs=[{r:'bot',t:'Здравствуйте! Я помощник владельца. Спросите про прибыль, расходы, зарплаты, клиентов или лучшего мастера.'}],ci='';
+var DC={rent:180000,util:30000,adm:120000,mkt:40000,sup:4,pc1:40,pc2:38,pc3:35,pinO:'1111',pinA:'2222'};
+function dk(o){var d=new Date();d.setDate(d.getDate()+o);return d.toLocaleDateString('sv')}
+function dl(o){return new Date(dk(o)+'T12:00').toLocaleDateString('ru',{weekday:'short',day:'numeric',month:'short'})}
+function money(n){return Math.round(n).toLocaleString('ru').replace(/\u00a0/g,' ')+' ₸'}
+function sv(id){return S.filter(function(s){return s.id==id})[0]}
+function mn(id){return M.filter(function(s){return s.id==id})[0].n}
+function seed(){var x=11,r=function(){x=(x*16807)%2147483647;return x/2147483647},nm=['Арман','Тимур','Нурлан','Асхат','Руслан','Максат','Ерлан','Дамир','Санжар','Айбек','Бауыржан','Кирилл','Алексей','Олжас','Жандос','Марат','Игорь','Азамат','Талгат','Ержан','Диас','Саят','Владимир','Бекзат','Данияр К.'],out=[],id=1,hr=new Date().getHours();
+ for(var o=-30;o<=3;o++){var cnt=o<0?7+Math.floor(r()*7):o==0?8:4,seen={};for(var k=0;k<cnt;k++){var m=1+Math.floor(r()*3),t=T[Math.floor(r()*T.length)];if(seen[m+t])continue;seen[m+t]=1;var c=Math.floor(r()*120),s=S[Math.floor(r()*r()*S.length)];out.push({id:id++,d:dk(o),t:t,m:m,s:s.id,name:nm[c%nm.length],ph:'+7 701 '+(100+c*13)+' '+(10+c)+' '+(20+c),st:o<0?(r()<.07?'cancel':'done'):o==0?(parseInt(t)<hr?'done':'new'):'new',src:r()<.55?'сайт':'админ'})}}return out}
+function load(){try{var v=localStorage.getItem(KEY);if(v)B=JSON.parse(v)}catch(e){}try{C=JSON.parse(localStorage.getItem(CK))}catch(e){}C=Object.assign({},DC,C||{});if(!B.length){B=seed();save()}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(B));localStorage.setItem(CK,JSON.stringify(C))}catch(e){}}
+function sum(a,f){return a.reduce(function(s,b){return s+f(b)},0)}
+function fin(){var R=B.filter(function(b){return b.d>=dk(-30)&&b.d<=dk(0)&&b.st=='done'}),rev=sum(R,function(b){return sv(b.s).p}),ms=M.map(function(m){var x=R.filter(function(b){return b.m==m.id}),v=sum(x,function(b){return sv(b.s).p});return{n:m.n,id:m.id,cnt:x.length,rev:v,pc:C['pc'+m.id],pay:v*C['pc'+m.id]/100}}),sal=sum(ms,function(m){return m.pay}),sup=rev*C.sup/100,exp=sal+C.adm+C.rent+C.util+C.mkt+sup,ph={};R.forEach(function(b){ph[b.ph]=(ph[b.ph]||0)+1});var ks=Object.keys(ph);return{R:R,rev:rev,ms:ms,sal:sal,sup:sup,exp:exp,profit:rev-exp,cl:ks.length,rep:ks.filter(function(k){return ph[k]>1}).length}}
+function login(){return '<div class="login"><h1>Craft Админ</h1><p class="sub">Кабинет администратора</p><div class="card"><input type="tel" placeholder="PIN-код" value="'+pin+'" oninput="pin=this.value" onkeydown="if(event.key==\'Enter\')go()">'+(err?'<p class="err">'+err+'</p>':'')+'<button class="btn" onclick="go()">Войти</button></div>'+(C.pinA=='2222'?'<p class="sub">Демо PIN: 2222</p>':'')+'</div>'}
+function go(){load();if(pin==C.pinA){role='a';tab='z'}else{err='Неверный PIN';render();return}err='';pin='';render()}
+function overview(){var f=fin(),days=[],mx=1;for(var o=-13;o<=0;o++){var v=sum(B.filter(function(b){return b.d==dk(o)&&b.st=='done'}),function(b){return sv(b.s).p});days.push([o,v]);mx=Math.max(mx,v)}
+ return '<h2>Итоги за 30 дней</h2><div class="grid"><div class="kpi"><b>'+money(f.rev)+'</b><span>Выручка</span></div><div class="kpi"><b>'+money(f.exp)+'</b><span>Расходы</span></div><div class="kpi"><b class="'+(f.profit>=0?'good':'bad')+'">'+money(f.profit)+'</b><span>Чистая прибыль</span></div><div class="kpi"><b>'+f.cl+'</b><span>Клиентов, из них '+f.rep+' вернулись</span></div><div class="kpi"><b>'+f.R.length+'</b><span>Стрижек и услуг</span></div><div class="kpi"><b>'+money(f.R.length?f.rev/f.R.length:0)+'</b><span>Средний чек</span></div></div><h2>Выручка по дням</h2><div class="card"><div class="bars">'+days.map(function(x){return '<div style="height:'+Math.max(3,x[1]/mx*100)+'%"></div>'}).join('')+'</div><div class="lbl">'+days.map(function(x){return '<span>'+new Date(dk(x[0])+'T12:00').getDate()+'</span>'}).join('')+'</div></div>'}
+function ln(a,b,c){return '<div class="ln'+(c?' tot':'')+'"><span>'+a+'</span><span class="'+(c||'')+'">'+b+'</span></div>'}
+function fld(l,k){return '<div class="fld"><label>'+l+'</label><input type="number" inputmode="numeric" value="'+C[k]+'" onchange="setC(\''+k+'\',this.value)"></div>'}
+function setC(k,v){C[k]=Math.max(0,+v||0);save();render()}
+function money2(f){return f}
+function finance(){var f=fin(),h='<h2>Прибыль и убытки</h2><div class="card">'+ln('Выручка',money(f.rev))+f.ms.map(function(m){return ln('Зарплата: '+m.n+' ('+m.pc+'%)',money(m.pay))}).join('')+ln('Зарплата администратора',money(C.adm))+ln('Аренда помещения',money(C.rent))+ln('Коммунальные',money(C.util))+ln('Расходные материалы ('+C.sup+'%)',money(f.sup))+ln('Реклама',money(C.mkt))+ln('Всего расходов',money(f.exp),'')+ln('Чистая прибыль',money(f.profit),f.profit>=0?'good':'bad')+'</div><h2>Настройки расходов</h2><div class="card">'+fld('Аренда, ₸','rent')+fld('Коммунальные, ₸','util')+fld('Оклад администратора, ₸','adm')+fld('Реклама, ₸','mkt')+fld('Расходники, % выручки','sup')+M.map(function(m){return fld('Процент мастера '+m.n+', %','pc'+m.id)}).join('')+'<p class="sub" style="margin:4px 0 0">Измените цифру, и прибыль пересчитается сама.</p></div>';return h}
+function team(){var f=fin(),adm=B.filter(function(b){return b.d>=dk(-30)&&b.d<=dk(0)&&b.src=='админ'}).length,site=B.filter(function(b){return b.d>=dk(-30)&&b.d<=dk(0)&&b.src=='сайт'}).length,cn=B.filter(function(b){return b.d>=dk(-30)&&b.d<=dk(0)&&b.st=='cancel'}).length;
+ return '<h2>Мастера</h2>'+f.ms.map(function(m){var load=Math.round(m.cnt/(T.length*30)*100);return '<div class="card"><b>'+m.n+'</b>'+ln('Клиентов обслужил',m.cnt)+ln('Выручка',money(m.rev))+ln('Зарплата ('+m.pc+'%)',money(m.pay))+ln('Загрузка',load+'%')+'</div>'}).join('')+'<h2>Работа администратора</h2><div class="card">'+ln('Записал клиентов вручную',adm)+ln('Записались сами на сайте',site)+ln('Отмен за месяц',cn)+ln('Оклад',money(C.adm))+'<p class="sub" style="margin:6px 0 0">Чем больше записей идёт с сайта, тем меньше ручной работы у администратора.</p></div>'}
+function setSt(id,st){B.forEach(function(b){if(b.id==id)b.st=st});save();render()}
+function book(){var d=dk(ad),L=B.filter(function(b){return b.d==d}).sort(function(a,b){return a.t<b.t?-1:a.t>b.t?1:a.m-b.m});
+ return '<div class="top" style="margin-top:14px"><button class="btn gh sm" onclick="ad--;render()">‹</button><h2 style="margin:0">'+dl(ad)+'</h2><button class="btn gh sm" onclick="ad++;render()">›</button></div><div class="card">'+(L.length?L.map(function(b){return '<div class="row"><div class="t">'+b.t+'</div><div class="i"><b>'+b.name+'</b><span>'+sv(b.s).n+' · '+mn(b.m)+' · '+b.ph+'</span></div>'+(b.st=='new'?'<button class="btn sm" onclick="setSt('+b.id+',\'done\')">Пришёл</button> <button class="btn sm gh" onclick="setSt('+b.id+',\'cancel\')">Отмена</button>':'<span class="tag '+(b.st=='done'?'':'cancel')+'">'+(b.st=='done'?'выполнено':'отменено')+'</span>')+'</div>'}).join(''):'<p class="sub" style="margin:0">Записей нет</p>')+'</div>'}
+function ans(q){q=q.toLowerCase();var f=fin(),best=f.ms.slice().sort(function(a,b){return b.rev-a.rev})[0];
+ if(/прибыл|заработ|чист/.test(q))return 'Чистая прибыль за 30 дней: '+money(f.profit)+'.\nВыручка '+money(f.rev)+', расходы '+money(f.exp)+'.';
+ if(/выруч|доход/.test(q))return 'Выручка за 30 дней: '+money(f.rev)+', '+f.R.length+' услуг, средний чек '+money(f.R.length?f.rev/f.R.length:0)+'.';
+ if(/аренд|расход|трат/.test(q))return 'Расходы за 30 дней: '+money(f.exp)+'.\nАренда '+money(C.rent)+', зарплаты мастеров '+money(f.sal)+', администратор '+money(C.adm)+', коммунальные '+money(C.util)+', расходники '+money(f.sup)+', реклама '+money(C.mkt)+'.';
+ if(/зарплат|оклад/.test(q))return 'Зарплаты:\n'+f.ms.map(function(m){return m.n+': '+money(m.pay)}).join('\n')+'\nАдминистратор: '+money(C.adm);
+ if(/лучш|мастер|топ/.test(q))return 'Больше всех принёс '+best.n+': '+money(best.rev)+' и '+best.cnt+' клиентов.';
+ if(/клиент|повтор/.test(q))return 'За 30 дней было '+f.cl+' разных клиентов, '+f.rep+' из них пришли повторно ('+Math.round(f.rep/Math.max(1,f.cl)*100)+'%).';
+ return 'Я пока понимаю вопросы про прибыль, выручку, расходы, зарплаты, клиентов и лучшего мастера.'}
+function send(t){var q=(t||ci).trim();if(!q)return;ci='';msgs.push({r:'me',t:q},{r:'bot',t:ans(q)});render()}
+function ai(){return '<h2>Помощник владельца</h2><p class="sub">Отвечает по цифрам вашего барбершопа. В демо работает по готовым правилам, в рабочей версии подключим ИИ.</p><div class="card">'+msgs.map(function(m){return '<div class="msg '+m.r+'">'+m.t+'</div>'}).join('')+'<div class="chips">'+['Какая прибыль?','Сколько потратили?','Кто лучший мастер?','Сколько клиентов?'].map(function(x){return '<button class="chip" onclick="send(\''+x+'\')">'+x+'</button>'}).join('')+'</div><input placeholder="Ваш вопрос" value="'+ci.replace(/"/g,'&quot;')+'" oninput="ci=this.value" onkeydown="if(event.key==\'Enter\')send()"><button class="btn" onclick="send()">Спросить</button></div>'}
+function render(){var a=document.getElementById('app');if(!role){a.innerHTML=login();return}
+ var tabs=role=='o'?[['o','Обзор'],['f','Финансы'],['t','Команда'],['z','Записи'],['i','Помощник']]:[['z','Записи']];
+ a.innerHTML='<div class="top"><div><h1>Craft Админ</h1><p class="sub" style="margin:0">'+(role=='o'?'Владелец':'Администратор')+'</p></div><button class="btn gh sm" onclick="role=null;render()">Выйти</button></div>'+(tabs.length>1?'<div class="tabs">'+tabs.map(function(t){return '<button class="'+(tab==t[0]?'on':'')+'" onclick="tab=\''+t[0]+'\';render()">'+t[1]+'</button>'}).join('')+'</div>':'')+(tab=='o'?overview():tab=='f'?finance():tab=='t'?team():tab=='i'?ai():book())}
+function planN(){var p='b';try{p=localStorage.getItem('craft_plan')||'b'}catch(e){}return{s:1,a:2,m:3,b:4}[p]||4}
+function dof(d){return Math.round((new Date(d+'T12:00')-new Date(dk(0)+'T12:00'))/864e5)}
+function toast(t){var e=document.getElementById('toast');e.textContent=t;e.className='toast show';setTimeout(function(){e.className='toast'},6000)}
+window.addEventListener('storage',function(e){if(e.key==KEY||e.key==CK||e.key=='craft_plan'){var n=B.length;load();if(e.key==KEY&&B.length>n&&role&&planN()>=2){var b=B[B.length-1];toast('🔔 Новая запись: '+b.name+', '+dl(dof(b.d))+' в '+b.t+', '+mn(b.m))}render()}});
+load();render();
+</script>
+</body>
+</html>

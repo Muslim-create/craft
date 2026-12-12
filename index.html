@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Craft Barbershop — онлайн-запись</title>
+<meta name="claude:search" content="Демо онлайн-записи для барбершопа Craft в Алматы. Клиент выбирает услугу, мастера и время, администратор ведёт расписание, владелец смотрит доход и аналитику. Люксовый стиль в чёрном и золотом, рейтинг и отзывы из 2ГИС, галерея фото, контакты. Похоже на YClients и Dikidi.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Jost:wght@400;500;600&display=swap">
+<style>
+:root{--bg:#efece6;--card:#faf8f4;--tx:#1c1a16;--mut:#7a7366;--ac:#8a6a2f;--acx:#fff;--line:#d9d2c3;--ok:#2d7a4f;--bl:#8a6a2f;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0d0c0a;--card:#171511;--tx:#f1ebdd;--mut:#a39a86;--ac:#c9a45c;--acx:#15110a;--line:#2c2820;--ok:#6fcf9a;--bl:#c9a45c}}
+:root[data-theme="dark"]{--bg:#0d0c0a;--card:#171511;--tx:#f1ebdd;--mut:#a39a86;--ac:#c9a45c;--acx:#15110a;--line:#2c2820;--ok:#6fcf9a;--bl:#c9a45c}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.5 Jost,system-ui,-apple-system,"Segoe UI",sans-serif}
+.pole{height:3px;background:linear-gradient(90deg,transparent,#c9a45c,transparent)}
+.wrap{max-width:720px;margin:0 auto;padding:16px 14px 40px}
+h1,h2{font-family:"Cormorant Garamond",Georgia,serif;font-weight:700;letter-spacing:.01em;margin:0}
+h1{font-size:40px}h2{font-size:26px;margin:24px 0 10px}
+.sub{color:var(--mut);margin:2px 0 14px}
+.tabs{display:flex;gap:6px;background:var(--card);border:1px solid var(--line);padding:4px;border-radius:12px;position:sticky;top:env(safe-area-inset-top,0px);z-index:5}
+.tabs button{flex:1;border:0;background:none;color:var(--mut);padding:10px 4px;border-radius:9px;font:600 14px inherit;font-family:inherit;cursor:pointer}
+.tabs button.on{background:var(--tx);color:var(--bg)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:12px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1.5px solid var(--line);background:var(--card);color:var(--tx);padding:9px 13px;border-radius:10px;font:500 14px inherit;font-family:inherit;cursor:pointer;text-align:left}
+.chip small{display:block;color:var(--mut);font-size:12px}
+.chip.on{border-color:var(--ac);background:var(--ac);color:var(--acx)}.chip.on small{color:var(--acx);opacity:.85}
+.chip:disabled{opacity:.35;text-decoration:line-through;cursor:not-allowed}
+.chip.busy{opacity:.5;text-decoration:line-through}
+input{width:100%;padding:12px;border:1.5px solid var(--line);border-radius:10px;background:var(--card);color:var(--tx);font:16px inherit;font-family:inherit;margin-bottom:8px}
+.btn{width:100%;border:0;background:var(--ac);color:var(--acx);padding:14px;border-radius:12px;font:700 16px inherit;font-family:inherit;cursor:pointer}
+.btn.sm{width:auto;padding:7px 11px;font-size:13px;border-radius:8px}.btn.gh{background:none;border:1.5px solid var(--line);color:var(--tx)}
+.err{color:var(--ac);font-size:14px;margin:0 0 8px}
+.row{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}.row:last-child{border:0}
+.row .t{font:700 22px "Cormorant Garamond",Georgia,serif;min-width:58px}.row .i{flex:1;min-width:0}.row .i b,.row .i span{display:block}
+.row .i span{color:var(--mut);font-size:13px}
+.tag{font-size:12px;font-weight:700;padding:3px 8px;border-radius:20px;border:1px solid currentColor}
+.new{color:var(--bl)}.done{color:var(--ok)}.cancel{color:var(--mut);text-decoration:line-through}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px}
+.kpi b{display:block;font:700 28px "Cormorant Garamond",Georgia,serif}.kpi span{color:var(--mut);font-size:13px}
+.bars{display:flex;align-items:flex-end;gap:4px;height:130px}
+.bars div{flex:1;background:var(--ac);border-radius:4px 4px 0 0;min-height:3px}
+.lbl{display:flex;gap:4px;font-size:10px;color:var(--mut)}.lbl span{flex:1;text-align:center}
+.hb{display:flex;align-items:center;gap:8px;margin:8px 0;font-size:14px}.hb i{display:block;height:10px;border-radius:5px;background:var(--bl)}.hb .n{width:120px;flex:none}.hb .v{width:80px;text-align:right;flex:none;color:var(--mut)}
+.hb .tr{flex:1;background:var(--line);border-radius:5px}
+.ok{text-align:center;padding:26px 10px}.ok .big{font-size:44px}
+.nav{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.nav button{width:42px;height:42px}
+a{color:var(--ac)}
+.pv{border:1px dashed var(--ac);border-radius:10px;padding:10px;margin:10px 0;text-align:left;font-size:14px}.pv p{margin:4px 0 0;color:var(--mut)}
+.toast{position:fixed;left:12px;right:12px;bottom:calc(14px + env(safe-area-inset-bottom,0px));background:var(--tx);color:var(--bg);padding:12px 14px;border-radius:12px;transform:translateY(200%);transition:transform .3s;z-index:20}.toast.show{transform:none}
+.msg{padding:9px 12px;border-radius:12px;margin:6px 0;max-width:88%;font-size:15px}.msg.me{background:var(--ac);color:var(--acx);margin-left:auto}.msg.bot{background:var(--bg);border:1px solid var(--line)}.msg.sys{color:var(--mut);font-size:13px;padding:0 4px}
+.logo{text-align:center;font-size:56px;letter-spacing:.2em;margin:10px 0 0;color:var(--ac);padding-left:.2em}
+.tag2{text-align:center;margin:0 0 6px;letter-spacing:.34em;font-size:11px;color:var(--mut)}
+.rt{text-align:center;margin:6px 0}.rt b{font:700 40px "Cormorant Garamond",Georgia,serif;color:var(--ac)}.rt span{color:var(--ac);letter-spacing:3px;margin-left:6px}.rt small{display:block;color:var(--mut)}
+.gal{display:grid;grid-template-columns:1fr 1fr;gap:8px}.ph{position:relative}.ph img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px;display:block}.ph button{position:absolute;top:6px;right:6px;width:28px;height:28px;border:0;border-radius:50%;background:rgba(0,0,0,.6);color:#fff;font-size:16px;cursor:pointer}
+.q{margin:0 0 12px;padding-left:12px;border-left:2px solid var(--ac);font:600 21px "Cormorant Garamond",Georgia,serif}.q cite{display:block;font:400 13px Jost,sans-serif;color:var(--mut);margin-top:2px}
+</style>
+<link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Craft"><meta name="theme-color" content="#0d0c0a"><script>if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js").catch(function(){})</script>
+<meta name="description" content="Craft Barbershop в Алматы: онлайн-запись к барберу, цены, отзывы, адрес — улица Яссауи, 16. Работаем ежедневно с 11:00 до 21:00."><meta property="og:title" content="Craft Barbershop, Алматы — онлайн-запись"><meta property="og:description" content="Выберите мастера и время, запись без звонков."><meta property="og:type" content="website">
+</head>
+<body>
+<div class="pole"></div>
+<div class="wrap">
+<h1 class="logo">CRAFT</h1><p class="tag2">BARBERSHOP · АЛМАТЫ</p>
+<p class="sub" style="text-align:center;margin-bottom:16px">Улица Яссауи, 16, Алматы · ежедневно 11:00–21:00 · <a href="https://wa.me/77064088614" style="color:var(--ac)">WhatsApp</a></p>
+<div class="tabs" id="tabs"></div>
+<div id="app"></div>
+<div id="toast" class="toast"></div>
+</div>
+<script>
+var S=[{id:1,n:'Мужская стрижка',p:4000,d:'60 мин'},{id:2,n:'Борода',p:3000,d:'30 мин'},{id:3,n:'Стрижка + борода',p:6500,d:'90 мин'},{id:4,n:'Королевское бритьё',p:4000,d:'45 мин'},{id:5,n:'Детская стрижка',p:3500,d:'45 мин'}];
+var M=[{id:1,n:'Данияр',r:'Топ-барбер'},{id:2,n:'Ернар',r:'Барбер'},{id:3,n:'Алихан',r:'Барбер'}];
+var T=['11:00','12:00','13:00','14:00','15:00','16:00','17:00','18:00','19:00','20:00'];
+var KEY='craft_staff_v1',B=[],tab='c',f={},done=null,ad=0,showAdd=false,err='',bt=null;
+function dk(o){var d=new Date();d.setDate(d.getDate()+o);return d.toLocaleDateString('sv')}
+function dl(o){return new Date(dk(o)+'T12:00').toLocaleDateString('ru',{weekday:'short',day:'numeric',month:'short'})}
+function money(n){return n.toLocaleString('ru').replace(/\u00a0/g,' ')+' ₸'}
+function sv(id){return S.filter(function(s){return s.id==id})[0]}
+function mn(id){return M.filter(function(s){return s.id==id})[0].n}
+function seed(){
+ var x=7,r=function(){x=(x*16807)%2147483647;return x/2147483647};
+ var nm=['Арман','Тимур','Нурлан','Асхат','Руслан','Данияр К.','Максат','Ерлан','Дамир','Санжар','Айбек','Бауыржан','Кирилл','Алексей','Олжас','Жандос','Марат','Игорь','Азамат','Талгат','Ержан','Диас','Саят','Владимир','Бекзат'];
+ var pool=nm.map(function(n,i){return{n:n,p:'+7 7'+(0+(i*37%3))+'7 '+(100+i*13)+' '+(10+i*3)+' '+(20+i*2)}});
+ var out=[],id=1,hr=new Date().getHours();
+ for(var o=-30;o<=3;o++){
+  var cnt=o<0?7+Math.floor(r()*7):o==0?8:4,seen={};
+  for(var k=0;k<cnt;k++){
+   var m=1+Math.floor(r()*3),t=T[Math.floor(r()*T.length)],key=m+t;if(seen[key])continue;seen[key]=1;
+   var c=pool[Math.floor(r()*pool.length)],s=S[Math.floor(r()*r()*S.length)];
+   var st=o<0?(r()<.07?'cancel':'done'):o==0?(parseInt(t)<hr?'done':'new'):'new';
+   out.push({id:id++,d:dk(o),t:t,m:m,s:s.id,name:c.n,ph:c.p,st:st,src:r()<.55?'сайт':'админ'});
+  }}
+ return out}
+function load(){try{var v=localStorage.getItem(KEY);if(v){B=JSON.parse(v);return}}catch(e){}B=seed();save()}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(B))}catch(e){}}
+function busy(d,m,t){return B.some(function(b){return b.d==d&&b.m==m&&b.t==t&&b.st!='cancel'})}
+function past(d,t){return d==dk(0)&&parseInt(t)<=new Date().getHours()}
+function resetF(){f={s:null,m:null,o:0,t:null,name:'',ph:''};err=''}
+function setTab(t){tab=t;done=null;showAdd=false;render()}
+function pick(k,v){f[k]=v;if(k!='t')f.t=null;bt=null;err='';render()}
+function tapBusy(t){f.t=null;bt=t;err='';render()}
+function swap(m,t){f.m=m;f.t=t;bt=null;err='';render()}
+function alts(){var t=bt;if(!t||!f.m)return '';var d=dk(f.o),i=T.indexOf(t);
+ var oth=M.filter(function(m){return m.id!=f.m&&!busy(d,m.id,t)});
+ var near=T.filter(function(x){return !busy(d,f.m,x)&&!past(d,x)}).sort(function(a,b){return Math.abs(T.indexOf(a)-i)-Math.abs(T.indexOf(b)-i)}).slice(0,4).sort();
+ var h='<div class="card" style="margin-top:10px"><b>В '+t+' у мастера '+mn(f.m)+' занято</b>';
+ if(oth.length)h+='<p class="sub" style="margin:8px 0 6px">В это же время свободен:</p><div class="chips">'+oth.map(function(m){return '<button class="chip" onclick="swap('+m.id+',\''+t+'\')">'+m.n+' · '+t+'</button>'}).join('')+'</div>';
+ if(near.length)h+='<p class="sub" style="margin:10px 0 6px">Другое время у '+mn(f.m)+':</p><div class="chips">'+near.map(function(x){return '<button class="chip" onclick="pick(\'t\',\''+x+'\')">'+x+'</button>'}).join('')+'</div>';
+ else h+='<p class="sub" style="margin:8px 0 0">У '+mn(f.m)+' на этот день мест нет. Выберите другой день или мастера.</p>';
+ return h+'</div>'}
+function inp(k,v){f[k]=v}
+function form(src){
+ var h='<h2>1. Услуга</h2><div class="chips">'+S.map(function(s){return '<button class="chip'+(f.s==s.id?' on':'')+'" onclick="pick(\'s\','+s.id+')">'+s.n+'<small>'+money(s.p)+' · '+s.d+'</small></button>'}).join('')+'</div>';
+ h+='<h2>2. Мастер</h2><div class="chips">'+M.map(function(m){return '<button class="chip'+(f.m==m.id?' on':'')+'" onclick="pick(\'m\','+m.id+')">'+m.n+'<small>'+m.r+'</small></button>'}).join('')+'</div>';
+ h+='<h2>3. Дата и время</h2><div class="chips" style="margin-bottom:10px">';
+ for(var o=0;o<7;o++)h+='<button class="chip'+(f.o==o?' on':'')+'" onclick="pick(\'o\','+o+')">'+dl(o)+'</button>';
+ h+='</div>';
+ if(!f.m)h+='<p class="sub">Сначала выберите мастера</p>';
+ else{h+='<div class="chips">'+T.map(function(t){var d=dk(f.o),p=past(d,t),x=busy(d,f.m,t),oc=x?'tapBusy(\''+t+'\')':'pick(\'t\',\''+t+'\')';return '<button class="chip'+(f.t==t?' on':'')+(x?' busy':'')+'"'+(p?' disabled':'')+' onclick="'+oc+'">'+t+'</button>'}).join('')+'</div>'+alts()}
+ h+='<h2>4. Контакты</h2><input placeholder="Имя" value="'+f.name+'" oninput="inp(\'name\',this.value)"><input placeholder="Телефон, +7 7XX XXX XX XX" inputmode="tel" value="'+f.ph+'" oninput="inp(\'ph\',this.value)">';
+ if(err)h+='<p class="err">'+err+'</p>';
+ return h+'<button class="btn" onclick="book(\''+src+'\')">'+(src=='админ'?'Записать клиента':'Записаться')+'</button>'}
+function book(src){
+ load();if(f.m&&f.t&&busy(dk(f.o),f.m,f.t)){bt=f.t;f.t=null;err='Это время только что заняли. Ниже свободные варианты.'}
+ else if(!f.s||!f.m||!f.t)err='Выберите услугу, мастера и время';
+ else if(f.name.trim().length<2)err='Введите имя';
+ else if(f.ph.replace(/\D/g,'').length<10)err='Введите телефон полностью';
+ else{var b={id:Date.now(),d:dk(f.o),t:f.t,m:f.m,s:f.s,name:f.name.trim(),ph:f.ph.trim(),st:'new',src:src};B.push(b);save();done=b;showAdd=false;resetF()}
+ render()}
+var P=[];try{P=JSON.parse(localStorage.getItem('craft_photos')||'[]')}catch(e){}
+function saveP(){try{localStorage.setItem('craft_photos',JSON.stringify(P))}catch(e){}}
+function addP(fs){Array.prototype.forEach.call(fs,function(fl){var r=new FileReader();r.onload=function(){var im=new Image();im.onload=function(){var k=Math.min(1,700/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*k;c.height=im.height*k;c.getContext('2d').drawImage(im,0,0,c.width,c.height);P.push(c.toDataURL('image/jpeg',.7));saveP();render()};im.src=r.result};r.readAsDataURL(fl)})}
+function rmP(i){P.splice(i,1);saveP();render()}
+function pl(n,a,b,c){return n%10==1&&n%100!=11?a:(n%10>=2&&n%10<=4&&(n%100<10||n%100>=20))?b:c}
+function rate(){var n=R.length,sm=R.reduce(function(a,r){return a+r.s},0),avg=(4.9*178+sm)/(178+n),st=Math.round(avg);return '<div class="rt"><b>'+avg.toFixed(1).replace('.',',')+'</b><span>'+'★'.repeat(st)+'☆'.repeat(5-st)+'</span><small>'+(178+n)+' '+pl(178+n,'оценка','оценки','оценок')+' · '+(84+n)+' '+pl(84+n,'отзыв','отзыва','отзывов')+' в 2ГИС и на сайте</small></div>'}
+function gallery(){return '<h2>Галерея</h2>'+(P.length?'<div class="gal">'+P.map(function(s,i){return '<div class="ph"><img src="'+s+'" alt="Работа Craft"><button onclick="rmP('+i+')" aria-label="Удалить фото">×</button></div>'}).join('')+'</div>':'<div class="card"><p class="sub" style="margin:0">Здесь будут фото работ Craft. Добавьте фото из галереи телефона.</p></div>')+'<label class="btn gh" style="display:block;text-align:center;cursor:pointer;margin-top:10px">+ Добавить фото<input type="file" accept="image/*" multiple hidden onchange="addP(this.files)"></label>'}
+function reviews(){return '<h2>Отзывы из 2ГИС</h2><div class="card">'+rate()+'<blockquote class="q">Все четко. Знают свое дело 👍🏻<cite>Sukhrab M. · 2 посещения, отзыв подтверждён</cite></blockquote><blockquote class="q">🔥🔥<cite>Abdu A. · 2 посещения, отзыв подтверждён</cite></blockquote><a class="btn gh" style="display:block;text-align:center;text-decoration:none" href="https://2gis.kz/almaty/firm/70000001091792743/tab/reviews" target="_blank" rel="noopener">Все отзывы в 2ГИС</a></div>'}
+function contacts(){return '<h2>Как нас найти</h2><div class="card"><b>Улица Яссауи, 16</b><br><span class="sub">Достык м-н, Ауэзовский район, Алматы</span><p style="margin:8px 0">Ежедневно 11:00–21:00, по предварительной записи</p><p style="margin:0"><a href="tel:+77064088614">+7 706 408 8614</a> · <a href="https://wa.me/77064088614" target="_blank" rel="noopener">WhatsApp</a> · <a href="https://instagram.com/craft__barbershop" target="_blank" rel="noopener">Instagram</a> · <a href="https://2gis.kz/almaty/firm/70000001091792743" target="_blank" rel="noopener">2ГИС</a></p></div>'}
+var R=[];try{R=JSON.parse(localStorage.getItem('craft_reviews')||'[]')}catch(e){}
+var rv={n:'',s:5,t:'',e:''};
+function saveR(){try{localStorage.setItem('craft_reviews',JSON.stringify(R))}catch(e){}}
+function esc(x){return x.replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function setS(n){rv.s=n;render()}
+function addR(){if(rv.n.trim().length<2)rv.e='Введите имя';else if(rv.t.trim().length<3)rv.e='Напишите отзыв';else{R.unshift({n:rv.n.trim(),s:rv.s,t:rv.t.trim(),d:dk(0)});saveR();rv={n:'',s:5,t:'',e:''}}render()}
+function rmR(i){R.splice(i,1);saveR();render()}
+function myRev(){return '<h2>Отзывы гостей</h2><div class="card">'+R.map(function(r,i){return '<blockquote class="q">'+esc(r.t)+'<cite>'+esc(r.n)+' · '+'★'.repeat(r.s)+' · '+dl(dof(r.d))+' · <a href="#" onclick="rmR('+i+');return false">удалить</a></cite></blockquote>'}).join('')+'<b>Оставить отзыв</b><div class="chips" style="margin:8px 0">'+[1,2,3,4,5].map(function(n){return '<button class="chip'+(rv.s==n?' on':'')+'" onclick="setS('+n+')">'+n+' ★</button>'}).join('')+'</div><input placeholder="Имя" value="'+esc(rv.n)+'" oninput="rv.n=this.value"><input placeholder="Ваш отзыв" value="'+esc(rv.t)+'" oninput="rv.t=this.value">'+(rv.e?'<p class="err">'+rv.e+'</p>':'')+'<button class="btn" onclick="addR()">Оставить отзыв</button></div>'}
+function client(){
+ if(done){var s=sv(done.s);return '<div class="card ok"><div class="big">✂️</div><h2>Вы записаны!</h2><p>'+done.name+', ждём вас<br><b>'+dl(Math.round((new Date(done.d+'T12:00')-new Date(dk(0)+'T12:00'))/864e5))+' в '+done.t+'</b><br>'+s.n+' · '+mn(done.m)+'<br>'+money(s.p)+'</p>'+smsPrev(done)+'<p class="sub">Адрес: улица Яссауи, 16, Алматы. Телефон: +7 706 408 8614.</p><button class="btn" onclick="done=null;render()">Новая запись</button></div>'}
+ return rate()+'<h2 style="margin-top:8px">Запись онлайн</h2>'+form('сайт')+gallery()+reviews()+myRev()+contacts()}
+function setSt(id,st){B.forEach(function(b){if(b.id==id)b.st=st});save();render()}
+function admin(){
+ var d=dk(ad),L=B.filter(function(b){return b.d==d}).sort(function(a,b){return a.t<b.t?-1:a.t>b.t?1:a.m-b.m});
+ var h='<div class="card" style="margin-top:12px;display:flex;gap:10px;align-items:center"><div style="flex:1"><b>Живой администратор</b><div class="sub" style="margin:0">Видит все записи и может записать клиента по звонку</div></div></div>';
+ h+='<div class="nav"><button class="chip" onclick="ad--;render()">‹</button><h2 style="margin:0">'+dl(ad)+'</h2><button class="chip" onclick="ad++;render()">›</button></div>';
+ var act=L.filter(function(b){return b.st!='cancel'});
+ h+='<p class="sub">Записей: '+act.length+' · на сумму '+money(act.reduce(function(a,b){return a+sv(b.s).p},0))+'</p>';
+ h+='<div class="card">'+(L.length?L.map(function(b){return '<div class="row"><div class="t">'+b.t+'</div><div class="i"><b>'+b.name+'</b><span>'+sv(b.s).n+' · '+mn(b.m)+' · '+b.ph+'</span></div>'+(b.st=='new'?'<button class="btn sm" onclick="setSt('+b.id+',\'done\')">Пришёл</button><button class="btn sm gh" onclick="setSt('+b.id+',\'cancel\')">Отмена</button>':'<span class="tag '+b.st+'">'+(b.st=='done'?'выполнено':'отменено')+'</span>')+'</div>'}).join(''):'<p class="sub">На этот день записей нет</p>')+'</div>';
+ h+=feed();h+=showAdd?'<div class="card"><b>Новая запись от администратора</b>'+form('админ')+'</div>':'<button class="btn" onclick="showAdd=true;resetF();render()">+ Записать клиента вручную</button>';
+ return h}
+function owner(){
+ var from=dk(-30),today=dk(0),R=B.filter(function(b){return b.d>=from&&b.d<=today});
+ var dn=R.filter(function(b){return b.st=='done'}),rev=dn.reduce(function(a,b){return a+sv(b.s).p},0);
+ var ph={};dn.forEach(function(b){ph[b.ph]=(ph[b.ph]||0)+1});var ks=Object.keys(ph),rep=ks.filter(function(k){return ph[k]>1}).length;
+ var cn=R.filter(function(b){return b.st=='cancel'}).length,fut=B.filter(function(b){return b.d>today&&b.st=='new'}).length;
+ var h='<h2 style="margin-top:16px">За 30 дней</h2><div class="grid">'+
+ '<div class="kpi"><b>'+money(rev)+'</b><span>Доход</span></div>'+
+ '<div class="kpi"><b>'+dn.length+'</b><span>Выполнено стрижек</span></div>'+
+ '<div class="kpi"><b>'+money(dn.length?Math.round(rev/dn.length):0)+'</b><span>Средний чек</span></div>'+
+ '<div class="kpi"><b>'+(ks.length?Math.round(rep/ks.length*100):0)+'%</b><span>Вернулись повторно</span></div>'+
+ '<div class="kpi"><b>'+(R.length?Math.round(cn/R.length*100):0)+'%</b><span>Отмены</span></div>'+
+ '<div class="kpi"><b>'+fut+'</b><span>Будущих записей</span></div></div>';
+ var days=[],mx=1;for(var o=-13;o<=0;o++){var v=B.filter(function(b){return b.d==dk(o)&&b.st=='done'}).reduce(function(a,b){return a+sv(b.s).p},0);days.push([o,v]);mx=Math.max(mx,v)}
+ h+='<h2>Доход по дням</h2><div class="card"><div class="bars">'+days.map(function(x){return '<div title="'+money(x[1])+'" style="height:'+Math.max(3,x[1]/mx*100)+'%"></div>'}).join('')+'</div><div class="lbl">'+days.map(function(x){return '<span>'+new Date(dk(x[0])+'T12:00').getDate()+'</span>'}).join('')+'</div></div>';
+ function bars(arr){var m=Math.max.apply(null,arr.map(function(a){return a[1]}))||1;return arr.map(function(a){return '<div class="hb"><span class="n">'+a[0]+'</span><div class="tr"><i style="width:'+a[1]/m*100+'%"></i></div><span class="v">'+a[2]+'</span></div>'}).join('')}
+ h+='<h2>Мастера</h2><div class="card">'+bars(M.map(function(m){var x=dn.filter(function(b){return b.m==m.id});return[m.n,x.length,money(x.reduce(function(a,b){return a+sv(b.s).p},0))]}))+'</div>';
+ h+='<h2>Популярные услуги</h2><div class="card">'+bars(S.map(function(s){return[s.n,dn.filter(function(b){return b.s==s.id}).length,dn.filter(function(b){return b.s==s.id}).length+' шт.']}))+'</div>';
+ h+='<h2>Откуда записи</h2><div class="card">'+bars(['сайт','админ'].map(function(s){var n=R.filter(function(b){return b.src==s}).length;return[s=='сайт'?'Сами на сайте':'Через администратора',n,n+' зап.']}))+'<p class="sub" style="margin:8px 0 0">Чем больше записей на сайте, тем меньше сообщений у владельца и администратора.</p></div>';
+ return h+'<button class="btn gh" onclick="B=seed();save();resetF();render()">Сбросить демо-данные</button>'}
+function dof(d){return Math.round((new Date(d+'T12:00')-new Date(dk(0)+'T12:00'))/864e5)}
+function planLvl(){var p='b';try{p=localStorage.getItem('craft_plan')||'b'}catch(e){}return{s:1,a:2,m:3,b:4}[p]||4}
+function smsPrev(b){if(planLvl()<2)return '';var s=sv(b.s);return '<div class="pv"><b>💬 SMS клиенту за 1,5 часа до визита</b><p>Craft: ждём вас '+dl(dof(b.d))+' в '+b.t+' ('+s.n+', '+mn(b.m)+'). Ул. Яссауи, 16. Перенести: +7 706 408 8614</p></div><div class="pv"><b>🔔 Админу на телефон и компьютер</b><p>Новая запись: '+b.name+', '+b.t+', '+mn(b.m)+', '+s.n+'</p></div>'}
+function feed(){var L=B.filter(function(b){return b.src=='сайт'&&b.d>=dk(0)&&b.st=='new'}).sort(function(a,b){return b.id-a.id}).slice(0,4);return '<h2>Уведомления</h2><div class="card">'+(L.length?L.map(function(b){return '<div class="row"><div class="i"><b>🔔 '+b.name+'</b><span>'+dl(dof(b.d))+' в '+b.t+' · '+mn(b.m)+' · '+sv(b.s).n+'</span></div></div>'}).join(''):'<p class="sub" style="margin:0">Новые записи с сайта появятся здесь и придут на телефон и компьютер</p>')+'</div>'}
+function toast(t){var e=document.getElementById('toast');e.textContent=t;e.className='toast show';setTimeout(function(){e.className='toast'},6000)}
+var msgs=[{r:'bot',t:'Здравствуйте! Я ИИ-администратор Craft. Спросите про цены, время работы, адрес или свободное время.'}],qd=[],auto=false,ci='';
+function free(){var o=[];for(var k=0;k<2;k++){var d=dk(k),a=T.filter(function(t){return !past(d,t)&&M.some(function(m){return !busy(d,m.id,t)})}).slice(0,4);o.push((k?'завтра':'сегодня')+': '+(a.join(', ')||'мест нет'))}return o.join('; ')}
+function bot(q){q=q.toLowerCase();
+ if(/цен|сколько|стоит|прайс/.test(q))return 'Цены: '+S.map(function(s){return s.n+' '+money(s.p)}).join('; ')+'.';
+ if(/адрес|где|находит|добрат/.test(q))return 'Мы на улице Яссауи, 16 (мкр Достык), Алматы.';
+ if(/работает|график|скольки|часы/.test(q))return 'Работаем ежедневно с 11:00 до 21:00, по предварительной записи.';
+ if(/свобод|окошк|окно|сегодня|завтра|запис/.test(q))return 'Свободное время — '+free()+'. Выбрать удобное можно на сайте во вкладке «Клиент».';
+ if(/телефон|номер|whatsapp|ватсап/.test(q))return 'Телефон и WhatsApp: +7 706 408 8614.';
+ return null}
+function send(){var q=ci.trim();if(!q)return;ci='';msgs.push({r:'me',t:q});var a=bot(q);
+ if(auto&&a)msgs.push({r:'bot',t:a});
+ else{qd.push({id:Date.now(),a:a||'Спасибо за вопрос! Сейчас уточню и отвечу вам.',n:!a});msgs.push({r:'sys',t:'Администратор проверяет ответ…'})}
+ render()}
+function dr(id,v){qd.forEach(function(x){if(x.id==id)x.a=v})}
+function appr(id,yes){var x=qd.filter(function(x){return x.id==id})[0];qd=qd.filter(function(x){return x.id!=id});msgs=msgs.filter(function(m){return m.r!='sys'});if(yes)msgs.push({r:'bot',t:x.a});render()}
+function aiTab(){
+ var h='<h2 style="margin-top:16px">ИИ-администратор</h2><p class="sub">Отвечает клиентам на сайте и в WhatsApp. В демо ответы по готовым правилам, в рабочей версии подключим ИИ.</p><div class="chips" style="margin-bottom:10px"><button class="chip'+(!auto?' on':'')+'" onclick="auto=false;render()">Отправляет после проверки админом</button><button class="chip'+(auto?' on':'')+'" onclick="auto=true;render()">Отвечает сам</button></div>';
+ h+='<div class="card">'+msgs.map(function(m){return '<div class="msg '+m.r+'">'+m.t+'</div>'}).join('')+'<input placeholder="Вопрос клиента, например: сколько стоит стрижка?" value="'+ci+'" oninput="ci=this.value" onkeydown="if(event.key==\'Enter\')send()" style="margin:10px 0 8px"><button class="btn" onclick="send()">Отправить</button></div>';
+ h+='<h2>Ответы на проверке у админа</h2>'+(qd.length?qd.map(function(x){return '<div class="card"><p class="sub" style="margin:0 0 6px">'+(x.n?'ИИ не уверен, нужен ответ человека':'Черновик ответа ИИ')+'</p><input value="'+x.a.replace(/"/g,'&quot;')+'" oninput="dr('+x.id+',this.value)"><button class="btn sm" onclick="appr('+x.id+',true)">Отправить клиенту</button> <button class="btn sm gh" onclick="appr('+x.id+',false)">Отклонить</button></div>'}).join(''):'<p class="sub">Пока пусто. Задайте вопрос в чате и выберите режим проверки.</p>');
+ return h}
+var staff=false;
+function render(){if(!staff)tab='c';
+ document.getElementById('tabs').style.display=staff?'':'none';
+ document.getElementById('tabs').innerHTML=[['c','Клиент'],['a','Админ'],['o','Владелец'],['i','ИИ']].map(function(t){return '<button class="'+(tab==t[0]?'on':'')+'" onclick="setTab(\''+t[0]+'\')">'+t[1]+'</button>'}).join('');
+ document.getElementById('app').innerHTML=tab=='c'?client():tab=='a'?admin():tab=='i'?aiTab():owner()}
+resetF();load();render();
+window.addEventListener('storage',function(e){if(e.key==KEY){var n=B.length;load();if(B.length>n){var b=B[B.length-1];toast('🔔 Новая запись: '+b.name+', '+b.t+', '+mn(b.m))}render()}});
+</script>
+</body>
+</html>
