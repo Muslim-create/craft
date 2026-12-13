@@ -24,51 +24,74 @@ if(SITE=='client'){
  busy=function(d,m,t){return isOff(d,m)||BS.some(function(b){return b.d==d&&b.m==m&&b.t==t})};
  book=function(src){
   if(sending)return;
+  if(!acct){err='Сначала войдите в кабинет вверху страницы';return render()}
   if(!f.s||!f.m||!f.t){err='Выберите услугу, мастера и время';return render()}
-  if(f.name.trim().length<2){err='Введите имя';return render()}
-  if(f.ph.replace(/\D/g,'').length<10){err='Введите телефон полностью';return render()}
   if(busy(dk(f.o),f.m,f.t)){bt=f.t;f.t=null;err='Это время занято. Ниже свободные варианты.';return render()}
-  var b={d:dk(f.o),t:f.t,m:f.m,s:f.s,name:f.name.trim(),ph:f.ph.trim(),st:'new',src:src};
+  var b={d:dk(f.o),t:f.t,m:f.m,s:f.s,name:acct.name,ph:acct.phone,st:'new',src:'сайт'};
   sending=true;err='Сохраняем запись…';render();
-  bookRpc(b).then(function(r){
-   b.id=r.id;if(r.token)saveMy(r.id,r.token);refreshMy();BS.push({d:b.d,t:b.t,m:b.m});done=b;showAdd=false;resetF();err='';
-  }).catch(function(e){
+  rpc('acct_book',{p_token:acct.token,p_d:b.d,p_t:b.t,p_m:b.m,p_s:b.s}).then(function(id){
+   b.id=id;BS.push({d:b.d,t:b.t,m:b.m});done=b;showAdd=false;resetF();err='';
+  }).catch(function(e){var m=e.message||'';
    if(e.code=='23505'){bt=f.t;f.t=null;err='Это время только что заняли. Ниже свободные варианты.'}
-   else if(/shop_closed/.test(e.message||'')){err='В этот день барбершоп закрыт. Выберите другой день.';loadM()}
-   else if(/day_off/.test(e.message||'')){err='У мастера в этот день выходной. Выберите другой день или мастера.';loadM()}
-   else if(/master_unavailable/.test(e.message||'')){err='Этот мастер сейчас недоступен. Выберите другого.';loadM()}
+   else if(/unauthorized/.test(m)){acct=null;saveAcct();MYB=[];err='Сессия закончилась. Войдите в кабинет снова.'}
+   else if(/shop_closed/.test(m)){err='В этот день барбершоп закрыт. Выберите другой день.';loadM()}
+   else if(/day_off/.test(m)){err='У мастера в этот день выходной. Выберите другой день или мастера.';loadM()}
+   else if(/master_unavailable/.test(m)){err='Этот мастер сейчас недоступен. Выберите другого.';loadM()}
+   else if(/service_unavailable/.test(m)){err='Эта услуга сейчас недоступна. Выберите другую.';loadM()}
    else err='Не удалось записаться. Проверьте интернет и попробуйте ещё раз.';
-  }).then(function(){sending=false;render();loadBS()})};
- var MY=[],cm=null,cmMsg='',cmAsk=-1;
- function bookRpc(b){var a={p_d:b.d,p_t:b.t,p_m:b.m,p_s:b.s,p_name:b.name,p_ph:b.ph};return rpc('book_with_token',a).catch(function(e){if(e.status==404)return rpc('create_booking',a).then(function(id){return{id:id,token:null}});throw e})}
- function loadMy(){try{MY=(JSON.parse(localStorage.getItem('craft_my')||'[]')||[]).map(function(x){return{id:x.id,token:x.token,det:null}})}catch(e){MY=[]}}
- function saveMyList(){try{localStorage.setItem('craft_my',JSON.stringify(MY.map(function(x){return{id:x.id,token:x.token}})))}catch(e){}}
- function saveMy(id,token){MY.unshift({id:id,token:token,det:null});MY=MY.slice(0,5);saveMyList()}
- window.refreshMy=function(){if(!MY.length)return Promise.resolve();return Promise.all(MY.map(function(x){return rpc('client_my',{p_id:x.id,p_token:x.token}).then(function(d){x.det=d;x.ok=true}).catch(function(){x.ok=false})})).then(function(){MY=MY.filter(function(x){return x.ok===false||(x.det&&x.det.st=='new'&&x.det.d>=dk(0))});saveMyList();render()})};
- function cmPanel(x){var d=dk(cm.o),b0=x.det;
+  }).then(function(){sending=false;render();loadBS();refreshMy()})};
+ var acct=null,cm=null,cmMsg='',cmAsk=-1,MYB=[],SALL=S.slice();
+ window.au={name:'',ph:'',e:'',busy:false};
+ sv=function(id){var x=SALL.filter(function(s){return s.id==id})[0]||S.filter(function(s){return s.id==id})[0];return x||{id:id,n:'Услуга',p:0,d:''}};
+ function normPh(x){var d=String(x||'').replace(/\D/g,'');if(d.length==11&&d[0]=='8')d='7'+d.slice(1);else if(d.length==10)d='7'+d;return d}
+ function fmtPh(p){var d=String(p||'');return d.length==11?'+7 '+d.slice(1,4)+' '+d.slice(4,7)+' '+d.slice(7,9)+' '+d.slice(9):d}
+ function loadAcct(){try{acct=JSON.parse(localStorage.getItem('craft_acct')||'null')}catch(e){acct=null}}
+ function saveAcct(){try{if(acct)localStorage.setItem('craft_acct',JSON.stringify(acct));else localStorage.removeItem('craft_acct')}catch(e){}}
+ function doAuth(){
+  var ph=normPh(au.ph);
+  if(au.name.trim().length<2){au.e='Введите имя';render();return}
+  if(!/^7\d{10}$/.test(ph)){au.e='Введите номер полностью, например 8 701 123 45 67';render();return}
+  au.e='Проверяем…';au.busy=true;render();
+  rpc('client_enter',{p_name:au.name.trim(),p_phone:ph}).then(function(r){
+   if(r&&r.error){au.e=r.error=='locked'?'Слишком много попыток. Подождите 15 минут.':'Этот номер уже зарегистрирован на другое имя. Введите имя так, как при первой записи.';return false}
+   acct={token:r.token,name:r.name,phone:r.phone};saveAcct();au.e='';return true;
+  }).catch(function(e){var m=(e&&e.message)||'';au.e=/bad_name/.test(m)?'Введите имя (от 2 букв)':/bad_phone/.test(m)?'Введите номер полностью, например 8 701 123 45 67':'Не удалось. Проверьте интернет и попробуйте ещё раз.';return false}).then(function(ok){au.busy=false;render();if(ok)refreshMy()})}
+ window.authGo=function(){doAuth()};
+
+ window.logout=function(){var t=acct&&acct.token;acct=null;saveAcct();MYB=[];cm=null;cmMsg='';if(t)rpc('client_logout',{p_token:t}).catch(function(){});render()};
+ window.refreshMy=function(){if(!acct)return Promise.resolve();return rpc('acct_me',{p_token:acct.token}).then(function(r){if(!r){acct=null;saveAcct();MYB=[]}else{acct.name=r.name;MYB=(r.bookings||[]).filter(function(b){return b.st=='new'&&b.d>=dk(0)})}render()}).catch(function(){})};
+ function byId(id){return MYB.filter(function(b){return b.id==id})[0]}
+ function authBox(){return '<div class="card" style="margin-top:14px"><b>Личный кабинет</b><p class="sub" style="margin:4px 0 8px">Введите имя и телефон: так вы запишетесь, а потом сможете перенести или отменить запись. Если вы у нас впервые, кабинет создастся сам.</p><input placeholder="Ваше имя" value="'+esc(au.name)+'" oninput="au.name=this.value"><input placeholder="Телефон, 8 701 123 45 67" inputmode="tel" value="'+esc(au.ph)+'" oninput="au.ph=this.value" onkeydown="if(event.key==\'Enter\')authGo()">'+(au.e?'<p class="err">'+au.e+'</p>':'')+'<button class="btn" onclick="authGo()">Войти</button><p class="sub" style="font-size:12px;margin:8px 0 0">В следующий раз введите то же имя и номер, и вы увидите свои записи.</p></div>'}
+ function cmPanel(b0){var d=dk(cm.o);
   return '<div class="chips" style="margin-bottom:8px">'+M.map(function(m){return '<button class="chip'+(cm.m==m.id?' on':'')+'" onclick="cmPick(\'m\','+m.id+')">'+esc(m.n)+'</button>'}).join('')+'</div>'
   +'<div class="chips" style="margin-bottom:8px">'+[0,1,2,3,4,5,6].map(function(o){return '<button class="chip'+(cm.o==o?' on':'')+'" onclick="cmPick(\'o\','+o+')">'+dl(o)+'</button>'}).join('')+'</div>'
   +'<div class="chips">'+T.map(function(t){var own=(d==b0.d&&cm.m==b0.m&&t==b0.t),bz=!own&&busy(d,cm.m,t),p=past(d,t);return '<button class="chip'+(cm.t==t?' on':'')+(bz?' busy':'')+'"'+((p||bz||own)?' disabled':'')+' onclick="cmPick(\'t\',\''+t+'\')">'+t+'</button>'}).join('')+'</div>'
   +(cm.e?'<p class="err" style="margin-top:8px">'+cm.e+'</p>':'')+'<div style="margin-top:10px"><button class="btn sm" onclick="cmSave()">Сохранить перенос</button> <button class="btn sm gh" onclick="cmClose()">Закрыть</button></div>'}
- function myBox(){if(done)return '';var out=(cmMsg?'<div class="card" style="margin-top:14px"><b>'+cmMsg+'</b></div>':'');
-  MY.forEach(function(x,idx){if(!x.det)return;var b=x.det;
-   var h='<div class="card" style="margin-top:14px;border-color:var(--ac)"><b>Ваша запись</b><p style="margin:6px 0">'+dl(dof(b.d))+' в '+b.t+'<br><span class="sub">'+esc(sv(b.s).n)+' · '+esc(mn(b.m))+'</span></p>';
-   if(cm&&cm.i==idx)h+=cmPanel(x);
-   else if(cmAsk==idx)h+='<p class="sub" style="margin:0 0 8px">Отменить запись?</p><button class="btn sm" onclick="cmCancelDo('+idx+')">Да, отменить</button> <button class="btn sm gh" onclick="cmAskSet(-1)">Нет</button>';
-   else h+='<button class="btn sm" onclick="cmOpen('+idx+')">Перенести</button> <button class="btn sm gh" onclick="cmAskSet('+idx+')">Отменить запись</button><p class="sub" style="font-size:12px;margin:8px 0 0">Перенос и отмена доступны не позже чем за 2 часа до визита.</p>';
-   out+=h+'</div>'});
-  return out}
- window.cmOpen=function(i){var b=MY[i].det;cm={i:i,o:Math.max(0,dof(b.d)),m:b.m,t:null,e:''};cmMsg='';cmAsk=-1;render()};
+ function acctTop(){if(done)return '';var h='';
+  if(acct)h+='<div class="card" style="margin-top:14px"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><div><b>👤 '+esc(acct.name)+'</b><div class="sub" style="margin:0">'+esc(fmtPh(acct.phone))+'</div></div><button class="btn sm gh" onclick="logout()">Выйти</button></div></div>';
+  else h+=authBox();
+  if(cmMsg)h+='<div class="card" style="margin-top:14px"><b>'+cmMsg+'</b></div>';
+  MYB.forEach(function(b){
+   var x='<div class="card" style="margin-top:14px;border-color:var(--ac)"><b>Ваша запись</b><p style="margin:6px 0">'+dl(dof(b.d))+' в '+b.t+'<br><span class="sub">'+esc(sv(b.s).n)+' · '+esc(mn(b.m))+' · '+money(b.price!=null?b.price:sv(b.s).p)+'</span></p>';
+   if(cm&&cm.id==b.id)x+=cmPanel(b);
+   else if(cmAsk==b.id)x+='<p class="sub" style="margin:0 0 8px">Отменить запись?</p><button class="btn sm" onclick="cmCancelDo('+b.id+')">Да, отменить</button> <button class="btn sm gh" onclick="cmAskSet(0)">Нет</button>';
+   else x+='<button class="btn sm" onclick="cmOpen('+b.id+')">Перенести</button> <button class="btn sm gh" onclick="cmAskSet('+b.id+')">Отменить запись</button><p class="sub" style="font-size:12px;margin:8px 0 0">Перенос и отмена доступны не позже чем за 2 часа до визита.</p>';
+   h+=x+'</div>'});
+  return h}
+ window.cmOpen=function(id){var b=byId(id);cm={id:id,o:Math.max(0,dof(b.d)),m:b.m,t:null,e:''};cmMsg='';cmAsk=0;render()};
  window.cmPick=function(k,v){cm[k]=v;if(k!='t')cm.t=null;cm.e='';render()};
  window.cmClose=function(){cm=null;render()};
- window.cmAskSet=function(i){cmAsk=i;cmMsg='';render()};
- window.cmSave=function(){var x=MY[cm.i];if(!cm.t){cm.e='Выберите новое время';return render()}cm.e='Сохраняем…';render();
-  rpc('client_move',{p_id:x.id,p_token:x.token,p_d:dk(cm.o),p_t:cm.t,p_m:cm.m}).then(function(){cm=null;cmMsg='✅ Запись перенесена'}).catch(function(e){var m=e.message||'';
+ window.cmAskSet=function(id){cmAsk=id;cmMsg='';render()};
+ window.cmSave=function(){if(!cm.t){cm.e='Выберите новое время';return render()}cm.e='Сохраняем…';render();
+  rpc('acct_move',{p_token:acct.token,p_id:cm.id,p_d:dk(cm.o),p_t:cm.t,p_m:cm.m}).then(function(){cm=null;cmMsg='✅ Запись перенесена'}).catch(function(e){var m=e.message||'';
    cm.e=e.code=='23505'?'Это время только что заняли. Выберите другое.':/too_late/.test(m)?'Перенести можно не позже чем за 2 часа до визита. Позвоните: +7 706 408 8614':/day_off/.test(m)?'У мастера в этот день выходной.':/shop_closed/.test(m)?'В этот день барбершоп закрыт.':/master_unavailable/.test(m)?'Этот мастер сейчас недоступен.':'Не удалось перенести. Попробуйте ещё раз.'}).then(function(){return Promise.all([loadBS(),refreshMy()])})};
- window.cmCancelDo=function(i){var x=MY[i];rpc('client_cancel',{p_id:x.id,p_token:x.token}).then(function(){cmMsg='Запись отменена'}).catch(function(e){cmMsg=/too_late/.test(e.message||'')?'Отменить можно не позже чем за 2 часа до визита. Позвоните: +7 706 408 8614':'Не удалось отменить. Попробуйте ещё раз.'}).then(function(){cmAsk=-1;return Promise.all([loadBS(),refreshMy()])})};
- var _client=client;client=function(){return myBox()+_client()};
- loadMy();refreshMy();
- window.loadM=function(){return Promise.all([rpc('get_masters',{}),rpc('get_shop_off',{}).catch(function(){return[]})]).then(function(res){var r=res[0];SHOP=res[1]||[];if(r&&r.length)M=r.filter(function(x){return x.on});render()}).catch(function(){})};
+ window.cmCancelDo=function(id){rpc('acct_cancel',{p_token:acct.token,p_id:id}).then(function(){cmMsg='Запись отменена'}).catch(function(e){cmMsg=/too_late/.test(e.message||'')?'Отменить можно не позже чем за 2 часа до визита. Позвоните: +7 706 408 8614':'Не удалось отменить. Попробуйте ещё раз.'}).then(function(){cmAsk=0;return Promise.all([loadBS(),refreshMy()])})};
+ var _form=form;form=function(src){var h=_form(src),i=h.indexOf('<h2>4. Контакты</h2>');if(i<0)return h;h=h.slice(0,i);
+  if(!acct)return h+'<h2>4. Кабинет</h2><div class="card"><p class="sub" style="margin:0 0 8px">Чтобы записаться, войдите в личный кабинет или создайте его (вверху страницы).</p><button class="btn gh" onclick="window.scrollTo(0,0)">Войти или создать кабинет</button></div>'+(err?'<p class="err">'+err+'</p>':'');
+  return h+'<h2>4. Ваши данные</h2><div class="card">👤 '+esc(acct.name)+' · '+esc(fmtPh(acct.phone))+'</div>'+(err?'<p class="err">'+err+'</p>':'')+'<button class="btn" onclick="book(\'сайт\')">Записаться</button>'};
+ var _client=client;client=function(){return acctTop()+_client()};
+ loadAcct();refreshMy();
+ window.loadM=function(){return Promise.all([rpc('get_masters',{}),rpc('get_shop_off',{}).catch(function(){return[]}),rpc('get_services',{}).catch(function(){return null})]).then(function(res){var r=res[0];SHOP=res[1]||[];if(r&&r.length)M=r.filter(function(x){return x.on});if(res[2]&&res[2].length){SALL=res[2];S=res[2].filter(function(x){return x.on})}render()}).catch(function(){})};
  loadM();setInterval(loadM,60000);
  loadBS();setInterval(loadBS,20000);setInterval(refreshMy,60000);
  document.addEventListener('visibilitychange',function(){if(!document.hidden)loadBS()});
@@ -80,11 +103,14 @@ if(SITE=='client'){
  window.isOff=function(d,m){if(SHOP.indexOf(d)>-1)return true;var mm=null;M.forEach(function(x){if(x.id==m)mm=x});if(!mm)return false;var dw=new Date(d+'T12:00').getDay();return (mm.w||[]).indexOf(dw)>-1||(mm.x||[]).indexOf(d)>-1};
  var _mb=mvBusy;mvBusy=function(t){return isOff(dk(mv.o),mv.m)||_mb(t)};
  var _mt=mvTap;mvTap=function(t){if(isOff(dk(mv.o),mv.m)){mv.t=null;mv.e='У мастера в этот день выходной';render()}else _mt(t)};
- var _login=login;login=function(){return _login().replace(/<p class="sub">Демо PIN: \d+<\/p>/,'')};
+ window.lph='';window.SE=null;var SV=[],seMsg='';
+ login=function(){return '<div class="login"><h1>'+(SITE=='owner'?'Craft Владелец':'Craft Админ')+'</h1><p class="sub">'+(SITE=='owner'?'Кабинет владельца':'Кабинет администратора')+'</p><div class="card"><input type="tel" placeholder="Номер телефона" value="'+escS(window.lph)+'" oninput="lph=this.value"><input type="password" inputmode="numeric" placeholder="PIN-код" value="'+escS(pin)+'" oninput="pin=this.value" onkeydown="if(event.key==\'Enter\')go()">'+(err?'<p class="err">'+err+'</p>':'')+'<button class="btn" onclick="go()">Войти</button></div></div>'};
+ function setSvc(arr){SV=arr;S=arr.map(function(x){return{id:x.id,n:x.n+(x.on?'':' (скрыта)'),p:x.p,d:x.d,on:x.on}})}
+ sv=function(id){var x=S.filter(function(s){return s.id==id})[0];return x||{id:id,n:'Услуга',p:0,d:''}};
  function fetchAll(){return rpc('staff_bookings',{p_pin:PIN,p_from:dk(-60),p_to:dk(30)}).then(function(r){return r.map(norm)})}
  function refresh(force){
   if(!role||!PIN)return Promise.resolve();
-  return Promise.all([fetchAll(),rpc('get_masters',{}),rpc('get_shop_off',{}).catch(function(){return null})]).then(function(res){var nb=res[0];if(res[1]&&!ME)M=res[1];if(res[2])SHOP=res[2];
+  return Promise.all([fetchAll(),rpc('get_masters',{}),rpc('get_shop_off',{}).catch(function(){return null}),rpc('get_services',{}).catch(function(){return null})]).then(function(res){var nb=res[0];if(res[1]&&!ME)M=res[1];if(res[2])SHOP=res[2];if(res[3]&&res[3].length&&!SE)setSvc(res[3]);
    var old={};B.forEach(function(b){old[b.id]=1});
    var fresh=nb.filter(function(b){return !old[b.id]&&b.src=='сайт'&&b.st=='new'});
    B=nb;
@@ -93,12 +119,18 @@ if(SITE=='client'){
    var a=document.activeElement;if(force||!(a&&a.tagName=='INPUT'))render();
   }).catch(function(){})}
  go=function(){
-  var p=pin.trim();if(!p){err='Введите PIN';return render()}
+  var ph=String(window.lph||'').trim(),p=pin.trim();
+  if(!ph||!p){err='Введите номер и PIN';return render()}
   err='Проверяем…';render();
-  var first=SITE=='owner'?rpc('owner_get_cfg',{p_pin:p}).then(function(cfg){C=Object.assign({},DC,cfg||{})}):Promise.resolve();
-  first.then(function(){PIN=p;return Promise.all([fetchAll(),rpc('get_masters',{}),rpc('get_shop_off',{}).catch(function(){return null})])}).then(function(res){
-   B=res[0];if(res[1])M=res[1];SHOP=res[2]||[];known=true;role=SITE=='owner'?'o':'a';tab=SITE=='owner'?'o':'z';pin='';err='';
-  }).catch(function(e){PIN='';err=/forbidden/.test(e.message||'')?'Неверный PIN':'Нет связи с базой. Проверьте интернет.'}).then(render)};
+  rpc('staff_login',{p_phone:ph,p_pin:p}).then(function(r){
+   if(r&&r.error)throw new Error(r.error);
+   if(SITE=='owner'&&r.role!='o')throw new Error('not_owner');
+   PIN=r.token;
+   return SITE=='owner'?rpc('owner_get_cfg',{p_pin:PIN}).then(function(cfg){C=Object.assign({},DC,cfg||{})}):null;
+  }).then(function(){return Promise.all([fetchAll(),rpc('get_masters',{}),rpc('get_shop_off',{}).catch(function(){return null}),rpc('get_services',{}).catch(function(){return null})])}).then(function(res){
+   B=res[0];if(res[1])M=res[1];SHOP=res[2]||[];if(res[3]&&res[3].length)setSvc(res[3]);
+   known=true;role=SITE=='owner'?'o':'a';tab=SITE=='owner'?'o':'z';pin='';err='';
+  }).catch(function(e){PIN='';var m=e.message||'';err=m=='locked'?'Слишком много попыток. Подождите 15 минут.':m=='bad'?'Неверный номер или PIN':m=='not_owner'?'Этот вход только для владельца':'Нет связи с базой. Проверьте интернет.'}).then(render)};
  setInterval(function(){refresh(false)},15000);
  document.addEventListener('visibilitychange',function(){if(!document.hidden)refresh(false)});
 
@@ -170,14 +202,38 @@ if(SITE=='client'){
    if(ME.length<6)h+='<button class="btn gh" style="margin-bottom:10px" onclick="meAdd()">+ Добавить барбера</button>';
    h+=(meMsg?'<p class="'+(meMsg.charAt(0)=='✅'?'good':'err')+'" style="margin:0 0 8px">'+meMsg+'</p>':'')+'<button class="btn" onclick="meSave()">Сохранить</button>';
    return h};
-  savePins=function(){
-   var ok=/^\d{4,6}$/,o=ac.o.trim(),a=ac.a.trim();ac.ok='';ac.e='';
-   if(o&&!ok.test(o))ac.e='PIN владельца: 4–6 цифр';
-   else if(a&&!ok.test(a))ac.e='PIN администратора: 4–6 цифр';
-   else if(!o&&!a)ac.e='Введите новый PIN';
-   else if(o&&o==a)ac.e='PIN владельца и администратора должны отличаться';
-   if(ac.e)return render();
-   rpc('owner_set_pins',{p_pin:PIN,p_new_owner:o,p_new_admin:a}).then(function(){if(o)PIN=o;ac={o:'',a:'',e:'',ok:'PIN-коды сохранены'}}).catch(function(){ac.e='Не удалось сохранить PIN. Он не должен совпадать с другим PIN.'}).then(render)};
+  window.STFL=false;var STF=[],stfMsg='';
+  function fmtPh(p){var d=String(p||'');return d.length==11?'+7 '+d.slice(1,4)+' '+d.slice(4,7)+' '+d.slice(7,9)+' '+d.slice(9):d}
+  window.stfLoad=function(){rpc('owner_staff_list',{p_pin:PIN}).then(function(r){STF=(r||[]).map(function(x){x.pin='';x.phone=fmtPh(x.phone);return x});window.STFL=true;render()}).catch(function(){stfMsg='Не удалось загрузить список. Проверьте интернет.';window.STFL=true;render()})};
+  window.stfSet=function(i,k,v){STF[i][k]=v};
+  window.stfToggle=function(i){STF[i].active=!STF[i].active;stfMsg='';render()};
+  window.stfAdd=function(){if(STF.some(function(x){return x.id==0}))return;STF.push({id:0,name:'',phone:'',role:'a',active:true,pin:''});stfMsg='';render()};
+  window.stfSave=function(i){var x=STF[i];stfMsg='Сохраняем…';render();
+   rpc('owner_staff_save',{p_pin:PIN,p_id:x.id,p_name:x.name,p_phone:x.phone,p_new_pin:x.pin,p_active:x.active}).then(function(){stfMsg='✅ Сохранено';window.STFL=false}).catch(function(e){var m=e.message||'';stfMsg=/phone_taken/.test(m)?'Этот номер уже используется другим сотрудником':/bad_phone/.test(m)?'Введите номер полностью, например 8 701 123 45 67':/bad_pin/.test(m)?'PIN должен состоять из 4–6 цифр (для нового сотрудника он обязателен)':/bad_name/.test(m)?'Введите имя (от 2 букв)':'Не удалось сохранить. Проверьте интернет.'}).then(render)};
+  access=function(){
+   var h='<h2>Доступ и PIN-коды</h2><p class="sub">Каждый сотрудник входит по своему номеру телефона и PIN. PIN можно сменить в любой момент. После пяти неверных попыток вход блокируется на 15 минут.</p>';
+   if(!window.STFL){stfLoad();return h+'<p class="sub">Загружаем…</p>'}
+   h+=STF.map(function(x,i){return '<div class="card"><b>'+(x.role=='o'?'Владелец':'Администратор')+'</b><input placeholder="Имя" maxlength="40" value="'+escS(x.name)+'" oninput="stfSet('+i+',\'name\',this.value)" style="margin-top:8px"><input placeholder="Телефон, 8 701 123 45 67" inputmode="tel" value="'+escS(x.phone)+'" oninput="stfSet('+i+',\'phone\',this.value)"><input type="password" inputmode="numeric" placeholder="'+(x.id?'Новый PIN (оставьте пустым, чтобы не менять)':'PIN, 4–6 цифр')+'" value="'+escS(x.pin)+'" oninput="stfSet('+i+',\'pin\',this.value)">'+(x.role=='a'?'<div class="chips" style="margin-bottom:8px"><button class="chip'+(x.active?' on':'')+'" onclick="stfToggle('+i+')">'+(x.active?'Работает':'Доступ отключён')+'</button></div>':'')+'<button class="btn sm" onclick="stfSave('+i+')">Сохранить</button></div>'}).join('');
+   if(STF.filter(function(x){return x.role=='a'}).length<5)h+='<button class="btn gh" style="margin-bottom:10px" onclick="stfAdd()">+ Добавить администратора</button>';
+   if(stfMsg)h+='<p class="'+(stfMsg.charAt(0)=='✅'?'good':'err')+'">'+stfMsg+'</p>';
+   return h+'<p class="sub">Если вы меняете свой номер или PIN, запомните новые: вход будет только по ним.</p>'};
+  NEED.v=1;
+  var _view=view;view=function(){return tab=='v'?servicesTab():_view()};
+  window.seSet=function(i,k,v){SE[i][k]=k=='p'?Math.max(0,Math.round(+v||0)):v};
+  window.seToggle=function(i){SE[i].on=!SE[i].on;seMsg='';render()};
+  window.seAdd=function(){var used={};SE.forEach(function(x){used[x.id]=1});for(var id=1;id<=12&&used[id];id++);if(id>12)return;SE.push({id:id,n:'Новая услуга',p:0,d:'',on:true});seMsg='';render()};
+  window.seSave=function(){
+   if(SE.some(function(x){return !String(x.n).trim()})){seMsg='Укажите название каждой услуги';return render()}
+   if(!SE.some(function(x){return x.on})){seMsg='Должна быть включена хотя бы одна услуга';return render()}
+   SE.forEach(function(x){x.n=String(x.n).trim();x.d=String(x.d||'').trim()});seMsg='Сохраняем…';render();
+   rpc('owner_set_services',{p_pin:PIN,p_services:SE}).then(function(){setSvc(JSON.parse(JSON.stringify(SE)));SE=null;seMsg='✅ Сохранено. Клиенты увидят новые услуги и цены.'}).catch(function(){seMsg='Не удалось сохранить. Проверьте интернет.'}).then(render)};
+  window.servicesTab=function(){
+   if(!SE)SE=JSON.parse(JSON.stringify(SV));
+   var h='<h2 style="margin-top:16px">Услуги и цены</h2><p class="sub">Название, цену и время видят клиенты при записи. Новая услуга появляется сразу после сохранения. «Не показывать» скрывает услугу от новых записей, история и прошлые цены сохраняются.</p>';
+   h+=SE.map(function(x,i){return '<div class="card"><input placeholder="Название, например: Покраска волос" maxlength="40" value="'+escS(x.n)+'" oninput="seSet('+i+',\'n\',this.value)"><div class="fld"><label>Цена, ₸</label><input type="number" inputmode="numeric" min="0" value="'+x.p+'" oninput="seSet('+i+',\'p\',this.value)"></div><div class="fld"><label>Время</label><input placeholder="например: 60 мин" maxlength="20" value="'+escS(x.d||'')+'" oninput="seSet('+i+',\'d\',this.value)"></div><div class="chips"><button class="chip'+(x.on?' on':'')+'" onclick="seToggle('+i+')">'+(x.on?'Показывается клиентам':'Не показывать')+'</button></div></div>'}).join('');
+   if(SE.length<12)h+='<button class="btn gh" style="margin-bottom:10px" onclick="seAdd()">+ Добавить услугу</button>';
+   return h+(seMsg?'<p class="'+(seMsg.charAt(0)=='✅'?'good':'err')+'" style="margin:0 0 8px">'+seMsg+'</p>':'')+'<button class="btn" onclick="seSave()">Сохранить</button>'};
+
  }
 }
 window.craftDb={site:SITE,rpc:rpc,enablePush:window.enablePush};
