@@ -30,8 +30,8 @@ if(SITE=='client'){
   if(busy(dk(f.o),f.m,f.t)){bt=f.t;f.t=null;err='Это время занято. Ниже свободные варианты.';return render()}
   var b={d:dk(f.o),t:f.t,m:f.m,s:f.s,name:f.name.trim(),ph:f.ph.trim(),st:'new',src:src};
   sending=true;err='Сохраняем запись…';render();
-  rpc('create_booking',{p_d:b.d,p_t:b.t,p_m:b.m,p_s:b.s,p_name:b.name,p_ph:b.ph}).then(function(id){
-   b.id=id;BS.push({d:b.d,t:b.t,m:b.m});done=b;showAdd=false;resetF();err='';
+  bookRpc(b).then(function(r){
+   b.id=r.id;if(r.token)saveMy(r.id,r.token);refreshMy();BS.push({d:b.d,t:b.t,m:b.m});done=b;showAdd=false;resetF();err='';
   }).catch(function(e){
    if(e.code=='23505'){bt=f.t;f.t=null;err='Это время только что заняли. Ниже свободные варианты.'}
    else if(/shop_closed/.test(e.message||'')){err='В этот день барбершоп закрыт. Выберите другой день.';loadM()}
@@ -39,9 +39,38 @@ if(SITE=='client'){
    else if(/master_unavailable/.test(e.message||'')){err='Этот мастер сейчас недоступен. Выберите другого.';loadM()}
    else err='Не удалось записаться. Проверьте интернет и попробуйте ещё раз.';
   }).then(function(){sending=false;render();loadBS()})};
+ var MY=[],cm=null,cmMsg='',cmAsk=-1;
+ function bookRpc(b){var a={p_d:b.d,p_t:b.t,p_m:b.m,p_s:b.s,p_name:b.name,p_ph:b.ph};return rpc('book_with_token',a).catch(function(e){if(e.status==404)return rpc('create_booking',a).then(function(id){return{id:id,token:null}});throw e})}
+ function loadMy(){try{MY=(JSON.parse(localStorage.getItem('craft_my')||'[]')||[]).map(function(x){return{id:x.id,token:x.token,det:null}})}catch(e){MY=[]}}
+ function saveMyList(){try{localStorage.setItem('craft_my',JSON.stringify(MY.map(function(x){return{id:x.id,token:x.token}})))}catch(e){}}
+ function saveMy(id,token){MY.unshift({id:id,token:token,det:null});MY=MY.slice(0,5);saveMyList()}
+ window.refreshMy=function(){if(!MY.length)return Promise.resolve();return Promise.all(MY.map(function(x){return rpc('client_my',{p_id:x.id,p_token:x.token}).then(function(d){x.det=d;x.ok=true}).catch(function(){x.ok=false})})).then(function(){MY=MY.filter(function(x){return x.ok===false||(x.det&&x.det.st=='new'&&x.det.d>=dk(0))});saveMyList();render()})};
+ function cmPanel(x){var d=dk(cm.o),b0=x.det;
+  return '<div class="chips" style="margin-bottom:8px">'+M.map(function(m){return '<button class="chip'+(cm.m==m.id?' on':'')+'" onclick="cmPick(\'m\','+m.id+')">'+esc(m.n)+'</button>'}).join('')+'</div>'
+  +'<div class="chips" style="margin-bottom:8px">'+[0,1,2,3,4,5,6].map(function(o){return '<button class="chip'+(cm.o==o?' on':'')+'" onclick="cmPick(\'o\','+o+')">'+dl(o)+'</button>'}).join('')+'</div>'
+  +'<div class="chips">'+T.map(function(t){var own=(d==b0.d&&cm.m==b0.m&&t==b0.t),bz=!own&&busy(d,cm.m,t),p=past(d,t);return '<button class="chip'+(cm.t==t?' on':'')+(bz?' busy':'')+'"'+((p||bz||own)?' disabled':'')+' onclick="cmPick(\'t\',\''+t+'\')">'+t+'</button>'}).join('')+'</div>'
+  +(cm.e?'<p class="err" style="margin-top:8px">'+cm.e+'</p>':'')+'<div style="margin-top:10px"><button class="btn sm" onclick="cmSave()">Сохранить перенос</button> <button class="btn sm gh" onclick="cmClose()">Закрыть</button></div>'}
+ function myBox(){if(done)return '';var out=(cmMsg?'<div class="card" style="margin-top:14px"><b>'+cmMsg+'</b></div>':'');
+  MY.forEach(function(x,idx){if(!x.det)return;var b=x.det;
+   var h='<div class="card" style="margin-top:14px;border-color:var(--ac)"><b>Ваша запись</b><p style="margin:6px 0">'+dl(dof(b.d))+' в '+b.t+'<br><span class="sub">'+esc(sv(b.s).n)+' · '+esc(mn(b.m))+'</span></p>';
+   if(cm&&cm.i==idx)h+=cmPanel(x);
+   else if(cmAsk==idx)h+='<p class="sub" style="margin:0 0 8px">Отменить запись?</p><button class="btn sm" onclick="cmCancelDo('+idx+')">Да, отменить</button> <button class="btn sm gh" onclick="cmAskSet(-1)">Нет</button>';
+   else h+='<button class="btn sm" onclick="cmOpen('+idx+')">Перенести</button> <button class="btn sm gh" onclick="cmAskSet('+idx+')">Отменить запись</button><p class="sub" style="font-size:12px;margin:8px 0 0">Перенос и отмена доступны не позже чем за 2 часа до визита.</p>';
+   out+=h+'</div>'});
+  return out}
+ window.cmOpen=function(i){var b=MY[i].det;cm={i:i,o:Math.max(0,dof(b.d)),m:b.m,t:null,e:''};cmMsg='';cmAsk=-1;render()};
+ window.cmPick=function(k,v){cm[k]=v;if(k!='t')cm.t=null;cm.e='';render()};
+ window.cmClose=function(){cm=null;render()};
+ window.cmAskSet=function(i){cmAsk=i;cmMsg='';render()};
+ window.cmSave=function(){var x=MY[cm.i];if(!cm.t){cm.e='Выберите новое время';return render()}cm.e='Сохраняем…';render();
+  rpc('client_move',{p_id:x.id,p_token:x.token,p_d:dk(cm.o),p_t:cm.t,p_m:cm.m}).then(function(){cm=null;cmMsg='✅ Запись перенесена'}).catch(function(e){var m=e.message||'';
+   cm.e=e.code=='23505'?'Это время только что заняли. Выберите другое.':/too_late/.test(m)?'Перенести можно не позже чем за 2 часа до визита. Позвоните: +7 706 408 8614':/day_off/.test(m)?'У мастера в этот день выходной.':/shop_closed/.test(m)?'В этот день барбершоп закрыт.':/master_unavailable/.test(m)?'Этот мастер сейчас недоступен.':'Не удалось перенести. Попробуйте ещё раз.'}).then(function(){return Promise.all([loadBS(),refreshMy()])})};
+ window.cmCancelDo=function(i){var x=MY[i];rpc('client_cancel',{p_id:x.id,p_token:x.token}).then(function(){cmMsg='Запись отменена'}).catch(function(e){cmMsg=/too_late/.test(e.message||'')?'Отменить можно не позже чем за 2 часа до визита. Позвоните: +7 706 408 8614':'Не удалось отменить. Попробуйте ещё раз.'}).then(function(){cmAsk=-1;return Promise.all([loadBS(),refreshMy()])})};
+ var _client=client;client=function(){return myBox()+_client()};
+ loadMy();refreshMy();
  window.loadM=function(){return Promise.all([rpc('get_masters',{}),rpc('get_shop_off',{}).catch(function(){return[]})]).then(function(res){var r=res[0];SHOP=res[1]||[];if(r&&r.length)M=r.filter(function(x){return x.on});render()}).catch(function(){})};
  loadM();setInterval(loadM,60000);
- loadBS();setInterval(loadBS,20000);
+ loadBS();setInterval(loadBS,20000);setInterval(refreshMy,60000);
  document.addEventListener('visibilitychange',function(){if(!document.hidden)loadBS()});
 }else{
  var PIN='',known=false,ME=null,meMsg='';
