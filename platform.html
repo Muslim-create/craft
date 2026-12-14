@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Craft Платформа</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Платформа">
+<meta name="theme-color" content="#0d0c0a">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Jost:wght@400;500;600&display=swap">
+<style>
+:root{--bg:#efece6;--card:#faf8f4;--tx:#1c1a16;--mut:#7a7366;--ac:#8a6a2f;--acx:#fff;--line:#d9d2c3;--ok:#2d7a4f;--bad:#b3392f;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0d0c0a;--card:#171511;--tx:#f1ebdd;--mut:#a39a86;--ac:#c9a45c;--acx:#15110a;--line:#2c2820;--ok:#6fcf9a;--bad:#ef7d72}}
+:root[data-theme="dark"]{--bg:#0d0c0a;--card:#171511;--tx:#f1ebdd;--mut:#a39a86;--ac:#c9a45c;--acx:#15110a;--line:#2c2820;--ok:#6fcf9a;--bad:#ef7d72}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.5 Jost,system-ui,-apple-system,"Segoe UI",sans-serif}
+.pole{height:3px;background:linear-gradient(90deg,transparent,#c9a45c,transparent)}
+.wrap{max-width:720px;margin:0 auto;padding:14px 14px 40px}
+h1,h2{font-family:"Cormorant Garamond",Georgia,serif;font-weight:700;margin:0}h1{font-size:32px}h2{font-size:25px;margin:22px 0 10px}
+.sub{color:var(--mut);margin:2px 0 12px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
+.tabs{display:flex;gap:6px;background:var(--card);border:1px solid var(--line);padding:4px;border-radius:12px;position:sticky;top:env(safe-area-inset-top,0px);z-index:5;overflow-x:auto}
+.tabs button{flex:1;border:0;background:none;color:var(--mut);padding:10px 8px;border-radius:9px;font:600 14px Jost,sans-serif;cursor:pointer;white-space:nowrap}
+.tabs button.on{background:var(--tx);color:var(--bg)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:12px}
+input{width:100%;padding:12px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:var(--tx);font:16px Jost,sans-serif;margin-bottom:8px}
+.btn{width:100%;border:0;background:var(--ac);color:var(--acx);padding:14px;border-radius:12px;font:700 16px Jost,sans-serif;cursor:pointer}
+.btn.sm{width:auto;padding:7px 11px;font-size:13px;border-radius:8px}.btn.gh{background:none;border:1.5px solid var(--line);color:var(--tx)}
+.err{color:var(--bad);font-size:14px;margin:0 0 8px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px}
+.kpi b{display:block;font:700 27px "Cormorant Garamond",Georgia,serif}.kpi span{color:var(--mut);font-size:13px}
+.good{color:var(--ok)}.bad{color:var(--bad)}
+.ln{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid var(--line)}.ln:last-child{border:0}.ln span:first-child{color:var(--mut)}
+.ln.tot{font-weight:700}.ln.tot span:first-child{color:var(--tx)}
+.fld{display:flex;align-items:center;gap:10px;margin-bottom:8px}.fld label{flex:1;color:var(--mut);font-size:14px}.fld input{width:130px;margin:0;text-align:right}
+.bars{display:flex;align-items:flex-end;gap:4px;height:120px}.bars div{flex:1;background:var(--ac);border-radius:4px 4px 0 0;min-height:3px}
+.lbl{display:flex;gap:4px;font-size:10px;color:var(--mut)}.lbl span{flex:1;text-align:center}
+.row{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}.row:last-child{border:0}
+.row .t{font:700 22px "Cormorant Garamond",Georgia,serif;min-width:58px}.row .i{flex:1;min-width:0}.row .i b,.row .i span{display:block}.row .i span{color:var(--mut);font-size:13px}
+.tag{font-size:12px;font-weight:700;padding:3px 8px;border-radius:20px;border:1px solid currentColor}.cancel{color:var(--mut);text-decoration:line-through}
+.msg{padding:9px 12px;border-radius:12px;margin:6px 0;max-width:90%;font-size:15px;white-space:pre-line}.msg.me{background:var(--ac);color:var(--acx);margin-left:auto}.msg.bot{background:var(--bg);border:1px solid var(--line)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}.chip{border:1.5px solid var(--line);background:var(--card);color:var(--tx);padding:8px 12px;border-radius:10px;font:500 14px Jost,sans-serif;cursor:pointer}
+.login{max-width:360px;margin:60px auto 0;text-align:center}
+.toast{position:fixed;left:12px;right:12px;bottom:calc(14px + env(safe-area-inset-bottom,0px));background:var(--tx);color:var(--bg);padding:12px 14px;border-radius:12px;transform:translateY(200%);transition:transform .3s;z-index:20}.toast.show{transform:none}.chip.on{background:var(--ac);color:var(--acx);border-color:var(--ac)}.chip.busy{opacity:.45;text-decoration:line-through}.chip:disabled{opacity:.3}
+textarea{width:100%;padding:12px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:var(--tx);font:16px Jost,sans-serif;min-height:120px;margin-bottom:8px}
+</style>
+<link rel="manifest" href="manifest-platform.json"><link rel="apple-touch-icon" href="icon-180.png"><script>if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js").catch(function(){})</script>
+</head>
+<body>
+<div class="pole"></div>
+<div class="wrap" id="app"></div>
+<div id="toast" class="toast"></div>
+<script>
+var URL_="https://unpyqqsoiaffosgwyvce.supabase.co",KEY_="sb_publishable_yszTrXFusbVFNAFpDFdGoA_QgqlN4WN",VAPID="BD7UOKXso8TVlWmr1qxqWmPpeeT3EBWNiRYrD-lIq0ksY6Iyx_DO2FgxqW3aT4DkwC4-uV1GwqyXRj-zbdrDcl0";
+function rpc(n,a){return fetch(URL_+'/rest/v1/rpc/'+n,{method:'POST',headers:{'apikey':KEY_,'Content-Type':'application/json'},body:JSON.stringify(a)}).then(function(r){return r.text().then(function(t){var j=null;try{j=JSON.parse(t)}catch(e){}if(!r.ok){var e=new Error((j&&j.message)||t||'error');e.status=r.status;throw e}return j})})}
+function esc(x){return String(x==null?'':x).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function money(n){return Math.round(n).toLocaleString('ru').replace(/\u00a0/g,' ')+' ₸'}
+function dk(o){var d=new Date();d.setDate(d.getDate()+o);return d.toLocaleDateString('sv')}
+function fmtD(x){return x?new Date(x+'T12:00').toLocaleDateString('ru',{day:'numeric',month:'long',year:'numeric'}):'—'}
+var NAMES={s:'Старт',a:'Базовый',m:'Стандарт',b:'Бизнес'},STL={pending:'не нажал «Я оплатил»',claimed:'ЖДЁТ ПРОВЕРКИ',confirmed:'подтверждено',rejected:'отклонено'};
+var PIN='',role=null,tab='p',D=null,err='',lph='',pin='',info='',infoDirty=false,selPlan='m',untilV='';
+function toast(t){var e=document.getElementById('toast');e.textContent=t;e.className='toast show';setTimeout(function(){e.className='toast'},5000)}
+function login(){return '<div class="login"><h1>Craft Платформа</h1><p class="sub">Подтверждение оплат тарифов</p><div class="card"><input type="tel" placeholder="Номер телефона" value="'+esc(lph)+'" oninput="lph=this.value"><input type="password" inputmode="numeric" placeholder="PIN-код" value="'+esc(pin)+'" oninput="pin=this.value" onkeydown="if(event.key==\'Enter\')go()">'+(err?'<p class="err">'+err+'</p>':'')+'<button class="btn" onclick="go()">Войти</button></div></div>'}
+function go(){var ph=lph.trim(),p=pin.trim();if(!ph||!p){err='Введите номер и PIN';return render()}err='Проверяем…';render();
+ rpc('staff_login',{p_phone:ph,p_pin:p}).then(function(r){if(r&&r.error)throw new Error(r.error);if(r.role!='p')throw new Error('bad');PIN=r.token;return rpc('plat_list',{p_pin:PIN})}).then(function(r){D=r;info=r.info||'';role='p';pin='';err=''}).catch(function(e){PIN='';var m=e.message||'';err=m=='locked'?'Слишком много попыток. Подождите 15 минут.':m=='bad'?'Неверный номер или PIN':'Нет связи с базой. Проверьте интернет.'}).then(render)}
+function load(){if(!PIN)return;rpc('plat_list',{p_pin:PIN}).then(function(r){var n=D?D.payments.filter(function(x){return x.status=='claimed'}).length:0,n2=r.payments.filter(function(x){return x.status=='claimed'}).length;D=r;if(n2>n)toast('💳 Новая оплата ждёт проверки');var a=document.activeElement;if(!(a&&(a.tagName=='INPUT'||a.tagName=='TEXTAREA')))render()}).catch(function(){})}
+function conf(id){rpc('plat_confirm',{p_pin:PIN,p_id:id}).then(function(){toast('✅ Оплата подтверждена, тариф включён')}).catch(function(){toast('Не удалось подтвердить')}).then(function(){return rpc('plat_list',{p_pin:PIN}).then(function(r){D=r;render()})})}
+function rej(id){rpc('plat_reject',{p_pin:PIN,p_id:id}).catch(function(){toast('Не удалось отклонить')}).then(function(){return rpc('plat_list',{p_pin:PIN}).then(function(r){D=r;render()})})}
+function setPlan(){rpc('plat_set_plan',{p_pin:PIN,p_plan:selPlan,p_until:untilV||null}).then(function(){toast('✅ Тариф изменён')}).catch(function(){toast('Не удалось. Для платного тарифа укажите дату.')}).then(function(){return rpc('plat_list',{p_pin:PIN}).then(function(r){D=r;render()})})}
+function saveInfo(){rpc('plat_set_payinfo',{p_pin:PIN,p_text:info}).then(function(){infoDirty=false;toast('✅ Реквизиты сохранены')}).catch(function(){toast('Не удалось сохранить (до 600 знаков)')}).then(render)}
+function b64(x){var p='='.repeat((4-x.length%4)%4),r=atob((x+p).replace(/-/g,'+').replace(/_/g,'/')),o=new Uint8Array(r.length);for(var i=0;i<r.length;i++)o[i]=r.charCodeAt(i);return o}
+function pushOn(){try{return 'Notification' in window&&Notification.permission=='granted'&&localStorage.getItem('craft_push_p')=='1'}catch(e){return false}}
+function enablePush(){if(!('serviceWorker' in navigator)||!('PushManager' in window)||!('Notification' in window)){toast('Здесь уведомления недоступны. На iPhone сначала добавьте сайт «На экран Домой».');return}
+ Notification.requestPermission().then(function(p){if(p!='granted')throw new Error('denied');return navigator.serviceWorker.ready}).then(function(reg){return reg.pushManager.getSubscription().then(function(s){return s||reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64(VAPID)})})}).then(function(sub){return rpc('staff_save_push',{p_pin:PIN,p_sub:sub.toJSON()})}).then(function(){try{localStorage.setItem('craft_push_p','1')}catch(e){}toast('✅ Уведомления включены');render()}).catch(function(e){toast(e.message=='denied'?'Уведомления запрещены в настройках':'Не удалось включить уведомления')})}
+function pays(){var P=D.payments;
+ return (pushOn()?'':'<div class="card" style="margin-top:14px"><b>🔔 Уведомления об оплате</b><p class="sub" style="margin:4px 0 8px">Узнавайте сразу, когда владелец нажал «Я оплатил».</p><button class="btn sm" onclick="enablePush()">Включить</button></div>')
+ +'<h2>Оплаты</h2>'+(P.length?'<div class="card">'+P.map(function(x){var act=x.status=='claimed'||x.status=='pending';return '<div class="row"><div class="i"><b>'+x.code+' · '+NAMES[x.plan]+', '+x.months+' мес.</b><span>'+money(x.amount)+' · '+(STL[x.status]||x.status)+'</span></div>'+(act?'<button class="btn sm" onclick="conf('+x.id+')">Деньги пришли</button> <button class="btn sm gh" onclick="rej('+x.id+')">Отклонить</button>':'')+'</div>'}).join('')+'</div><p class="sub">Нажимайте «Деньги пришли» только после того, как увидели платёж в Kaspi с нужным кодом в комментарии.</p>':'<p class="sub">Пока оплат нет.</p>')}
+function planTab(){var p=D.plan;return '<h2>Тариф барбершопа</h2><div class="card"><div class="ln"><span>Сейчас действует</span><span>'+NAMES[p.plan]+'</span></div><div class="ln"><span>Оплачено до</span><span>'+fmtD(p.until)+'</span></div></div><h2>Выставить вручную</h2><div class="card"><div class="chips" style="margin-bottom:8px">'+['s','a','m','b'].map(function(k){return '<button class="chip'+(selPlan==k?' on':'')+'" onclick="selPlan=\''+k+'\';render()">'+NAMES[k]+'</button>'}).join('')+'</div><input type="date" value="'+esc(untilV)+'" oninput="untilV=this.value"><p class="sub" style="margin:0 0 8px">Дата окончания (для «Старт» не нужна).</p><button class="btn" onclick="setPlan()">Установить</button></div>'}
+function infoTab(){return '<h2>Реквизиты для оплаты</h2><p class="sub">Этот текст видит владелец, когда нажимает «Оплатить». Например: Kaspi перевод на +7 701 123 45 67, получатель Имя Ф.</p><textarea maxlength="600" oninput="info=this.value;infoDirty=true">'+esc(info)+'</textarea><button class="btn" onclick="saveInfo()">Сохранить</button>'}
+function render(){var a=document.getElementById('app');if(!role){a.innerHTML=login();return}
+ var tabs=[['p','Оплаты'],['t','Тариф'],['i','Реквизиты']];
+ a.innerHTML='<div class="top"><div><h1>Craft Платформа</h1><p class="sub" style="margin:0">Подтверждение оплат</p></div><button class="btn gh sm" onclick="role=null;PIN=\'\';render()">Выйти</button></div><div class="tabs">'+tabs.map(function(t){return '<button class="'+(tab==t[0]?'on':'')+'" onclick="tab=\''+t[0]+'\';render()">'+t[1]+'</button>'}).join('')+'</div>'+(tab=='p'?pays():tab=='t'?planTab():infoTab())}
+render();setInterval(function(){if(role)load()},20000);
+</script>
+</body>
+</html>

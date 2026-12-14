@@ -107,10 +107,33 @@ if(SITE=='client'){
  login=function(){return '<div class="login"><h1>'+(SITE=='owner'?'Craft Владелец':'Craft Админ')+'</h1><p class="sub">'+(SITE=='owner'?'Кабинет владельца':'Кабинет администратора')+'</p><div class="card"><input type="tel" placeholder="Номер телефона" value="'+escS(window.lph)+'" oninput="lph=this.value"><input type="password" inputmode="numeric" placeholder="PIN-код" value="'+escS(pin)+'" oninput="pin=this.value" onkeydown="if(event.key==\'Enter\')go()">'+(err?'<p class="err">'+err+'</p>':'')+'<button class="btn" onclick="go()">Войти</button></div></div>'};
  function setSvc(arr){SV=arr;S=arr.map(function(x){return{id:x.id,n:x.n+(x.on?'':' (скрыта)'),p:x.p,d:x.d,on:x.on}})}
  sv=function(id){var x=S.filter(function(s){return s.id==id})[0];return x||{id:id,n:'Услуга',p:0,d:''}};
+ var planInfo=null;
+ function applyPlan(p){if(!p||typeof PL=='undefined')return;planInfo=p;plan=PL[p.plan]?p.plan:'s';['a','m','b'].forEach(function(k){if(p.prices&&p.prices[k])PL[k].p=p.prices[k]})}
+ window.ab={open:false,s:0,m:0,o:0,t:null,name:'',ph:'',e:''};var abMsg='';
+ function abBusy(d,m,t){return isOff(d,m)||B.some(function(b){return b.d==d&&b.m==m&&b.t==t&&b.st!='cancel'})}
+ window.abOpen=function(){ab={open:true,s:0,m:0,o:Math.max(0,ad),t:null,name:'',ph:'',e:''};abMsg='';render()};
+ window.abClose=function(){ab.open=false;render()};
+ window.abPick=function(k,v){ab[k]=v;if(k!='t')ab.t=null;ab.e='';render()};
+ function abPanel(){
+  if(!ab.open)return (abMsg?'<p class="good" style="margin:14px 0 0">'+abMsg+'</p>':'')+'<div style="margin:14px 0 4px"><button class="btn" onclick="abOpen()">+ Записать клиента вручную</button></div>';
+  var d=dk(ab.o);
+  return '<div class="card" style="margin-top:14px"><b>Новая запись</b><input placeholder="Имя клиента" maxlength="40" value="'+escS(ab.name)+'" oninput="ab.name=this.value" style="margin-top:8px"><input placeholder="Телефон, 8 701 123 45 67" inputmode="tel" value="'+escS(ab.ph)+'" oninput="ab.ph=this.value">'
+  +'<p class="sub" style="margin:8px 0 4px">Услуга</p><div class="chips">'+S.filter(function(x){return x.on!==false}).map(function(x){return '<button class="chip'+(ab.s==x.id?' on':'')+'" onclick="abPick(\'s\','+x.id+')">'+escS(x.n)+'</button>'}).join('')+'</div>'
+  +'<p class="sub" style="margin:8px 0 4px">Мастер</p><div class="chips">'+M.filter(function(x){return x.on!==false}).map(function(x){return '<button class="chip'+(ab.m==x.id?' on':'')+'" onclick="abPick(\'m\','+x.id+')">'+escS(x.n)+'</button>'}).join('')+'</div>'
+  +'<p class="sub" style="margin:8px 0 4px">День</p><div class="chips">'+[0,1,2,3,4,5,6].map(function(o){return '<button class="chip'+(ab.o==o?' on':'')+'" onclick="abPick(\'o\','+o+')">'+dl(o)+'</button>'}).join('')+'</div>'
+  +(ab.m?'<p class="sub" style="margin:8px 0 4px">Время</p><div class="chips">'+T.map(function(t){var x=abBusy(d,ab.m,t),p=past(d,t);return '<button class="chip'+(ab.t==t?' on':'')+(x?' busy':'')+'"'+((x||p)?' disabled':'')+' onclick="abPick(\'t\',\''+t+'\')">'+t+'</button>'}).join('')+'</div><p class="sub" style="font-size:12px;margin:6px 0 0">Зачёркнутое время занято или у мастера выходной.</p>':'<p class="sub" style="margin:8px 0 0">Выберите мастера, чтобы увидеть свободное время</p>')
+  +(ab.e?'<p class="err" style="margin-top:8px">'+ab.e+'</p>':'')+'<div style="margin-top:10px"><button class="btn sm" onclick="abSave()">Записать</button> <button class="btn sm gh" onclick="abClose()">Отмена</button></div></div>'}
+ window.abSave=function(){
+  if(!ab.s||!ab.m||!ab.t){ab.e='Выберите услугу, мастера и время';return render()}
+  if(ab.name.trim().length<2){ab.e='Введите имя клиента';return render()}
+  if(ab.ph.replace(/\D/g,'').length<10){ab.e='Введите телефон полностью';return render()}
+  ab.e='Сохраняем…';render();
+  rpc('staff_create',{p_pin:PIN,p_d:dk(ab.o),p_t:ab.t,p_m:ab.m,p_s:ab.s,p_name:ab.name.trim(),p_ph:ab.ph.trim()}).then(function(){ad=ab.o;abMsg='✅ Запись добавлена: '+ab.name.trim()+', '+dl(ab.o)+' в '+ab.t;ab.open=false}).catch(function(e){var m=e.message||'';ab.e=e.code=='23505'?'Это время только что заняли. Выберите другое.':/day_off/.test(m)?'У мастера в этот день выходной.':/shop_closed/.test(m)?'В этот день барбершоп закрыт.':/master_unavailable/.test(m)?'Этот мастер сейчас недоступен.':/service_unavailable/.test(m)?'Эта услуга недоступна.':'Не удалось сохранить. Проверьте интернет.';if(ab.e.indexOf('заняли')>-1)ab.t=null}).then(function(){return refresh(true)})};
+ var _bkv=book;book=function(){return abPanel()+_bkv()};
  function fetchAll(){return rpc('staff_bookings',{p_pin:PIN,p_from:dk(-60),p_to:dk(30)}).then(function(r){return r.map(norm)})}
  function refresh(force){
   if(!role||!PIN)return Promise.resolve();
-  return Promise.all([fetchAll(),rpc('get_masters',{}),rpc('get_shop_off',{}).catch(function(){return null}),rpc('get_services',{}).catch(function(){return null})]).then(function(res){var nb=res[0];if(res[1]&&!ME)M=res[1];if(res[2])SHOP=res[2];if(res[3]&&res[3].length&&!SE)setSvc(res[3]);
+  return Promise.all([fetchAll(),rpc('get_masters',{}),rpc('get_shop_off',{}).catch(function(){return null}),rpc('get_services',{}).catch(function(){return null}),rpc('get_plan',{}).catch(function(){return null})]).then(function(res){var nb=res[0];if(res[1]&&!ME)M=res[1];if(res[2])SHOP=res[2];if(res[3]&&res[3].length&&!SE)setSvc(res[3]);if(res[4]&&SITE=='owner'){var op=plan;applyPlan(res[4]);if(plan!=op&&known)toast(plan=='s'?'Оплаченный срок закончился, действует «Старт»':'✅ Тариф «'+PL[plan].n+'» активен')}
    var old={};B.forEach(function(b){old[b.id]=1});
    var fresh=nb.filter(function(b){return !old[b.id]&&b.src=='сайт'&&b.st=='new'});
    B=nb;
@@ -124,11 +147,12 @@ if(SITE=='client'){
   err='Проверяем…';render();
   rpc('staff_login',{p_phone:ph,p_pin:p}).then(function(r){
    if(r&&r.error)throw new Error(r.error);
+   if(r.role=='p')throw new Error('bad');
    if(SITE=='owner'&&r.role!='o')throw new Error('not_owner');
    PIN=r.token;
    return SITE=='owner'?rpc('owner_get_cfg',{p_pin:PIN}).then(function(cfg){C=Object.assign({},DC,cfg||{})}):null;
-  }).then(function(){return Promise.all([fetchAll(),rpc('get_masters',{}),rpc('get_shop_off',{}).catch(function(){return null}),rpc('get_services',{}).catch(function(){return null})])}).then(function(res){
-   B=res[0];if(res[1])M=res[1];SHOP=res[2]||[];if(res[3]&&res[3].length)setSvc(res[3]);
+  }).then(function(){return Promise.all([fetchAll(),rpc('get_masters',{}),rpc('get_shop_off',{}).catch(function(){return null}),rpc('get_services',{}).catch(function(){return null}),rpc('get_plan',{}).catch(function(){return null})])}).then(function(res){
+   B=res[0];if(res[1])M=res[1];SHOP=res[2]||[];if(res[3]&&res[3].length)setSvc(res[3]);applyPlan(res[4]);
    known=true;role=SITE=='owner'?'o':'a';tab=SITE=='owner'?'o':'z';pin='';err='';
   }).catch(function(e){PIN='';var m=e.message||'';err=m=='locked'?'Слишком много попыток. Подождите 15 минут.':m=='bad'?'Неверный номер или PIN':m=='not_owner'?'Этот вход только для владельца':'Нет связи с базой. Проверьте интернет.'}).then(render)};
  setInterval(function(){refresh(false)},15000);
@@ -234,6 +258,23 @@ if(SITE=='client'){
    if(SE.length<12)h+='<button class="btn gh" style="margin-bottom:10px" onclick="seAdd()">+ Добавить услугу</button>';
    return h+(seMsg?'<p class="'+(seMsg.charAt(0)=='✅'?'good':'err')+'" style="margin:0 0 8px">'+seMsg+'</p>':'')+'<button class="btn" onclick="seSave()">Сохранить</button>'};
 
+  var PAY=null,payMsg='',PAYL=[],payLoaded=false;
+  function loadPayList(){return rpc('owner_pay_list',{p_pin:PIN}).then(function(r){PAYL=r.payments||[]}).catch(function(){})}
+  var STL={pending:'ожидает оплаты',claimed:'проверяется',confirmed:'оплачено',rejected:'отклонено'};
+  function payPanel(){var x=PAY;
+   return '<div class="card" style="border-color:var(--ac)"><b>Оплата тарифа «'+PL[x.plan].n+'»</b><div class="chips" style="margin:8px 0">'+[1,3,6].map(function(m){return '<button class="chip'+(x.months==m?' on':'')+'" onclick="payStart(\''+x.plan+'\','+m+')">'+m+' мес.</button>'}).join('')+'</div><p style="margin:6px 0"><b>К оплате: '+money(x.amount)+'</b></p><p class="sub" style="white-space:pre-line;margin:0 0 6px">'+escS(x.info||'')+'</p><p style="margin:6px 0">В комментарии к платежу укажите код: <b>'+x.code+'</b></p>'+(payMsg?'<p class="'+(payMsg.charAt(0)=='✅'?'good':'err')+'">'+payMsg+'</p>':'')+(x.status=='claimed'?'<p class="sub">Оплата проверяется. Тариф включится сам, как только платёж подтвердят.</p>':'<button class="btn" onclick="payClaim()">Я оплатил(а)</button>')+'<button class="btn gh" style="margin-top:8px" onclick="payClose()">Закрыть</button></div>'}
+  window.payStart=function(k,m){payMsg='';render();rpc('owner_pay_request',{p_pin:PIN,p_plan:k,p_months:m||1}).then(function(r){PAY=r;PAY.status='pending'}).catch(function(){PAY=null;payMsg='Не удалось. Проверьте интернет.'}).then(function(){loadPayList().then(render)})};
+  window.payClaim=function(){payMsg='Отправляем…';render();rpc('owner_pay_claim',{p_pin:PIN,p_id:PAY.id}).then(function(){PAY.status='claimed';payMsg='✅ Мы получили ваше сообщение об оплате'}).catch(function(){payMsg='Не удалось отправить. Попробуйте ещё раз.'}).then(function(){loadPayList().then(render)})};
+  window.payClose=function(){PAY=null;payMsg='';render()};
+  plans=function(){
+   if(!payLoaded){payLoaded=true;loadPayList().then(render)}
+   var until=planInfo&&planInfo.until,h='<h2>Тарифы Craft</h2><p class="sub">Сейчас: <b>'+PL[plan].n+'</b>'+(plan!='s'&&until?' · оплачен до '+fmtD(until):'')+'</p>';
+   if(PAY)h+=payPanel();else if(payMsg)h+='<p class="err">'+payMsg+'</p>';
+   h+=['s','a','m','b'].map(function(k){var p=PL[k];return '<div class="card" style="'+(plan==k?'border-color:var(--ac)':'')+'"><div class="top" style="margin:0"><h2 style="margin:0">'+p.n+(plan==k?'<span class="pill">ваш</span>':'')+'</h2><b style="font:700 24px Cormorant Garamond,serif">'+(p.p?money(p.p)+' <small style="font:14px Jost,sans-serif;color:var(--mut)">/мес</small>':'Бесплатно')+'</b></div><ul>'+FE[k].map(function(x){return '<li>'+x+'</li>'}).join('')+'</ul>'+(k=='s'?'':'<button class="btn'+(plan==k?' gh':'')+'" onclick="payStart(\''+k+'\',1)">'+(plan==k?'Продлить':'Оплатить')+'</button>')+'</div>'}).join('');
+   if(PAYL.length)h+='<h2>Мои платежи</h2><div class="card">'+PAYL.map(function(x){return '<div class="ln"><span>'+x.code+' · '+PL[x.plan].n+' · '+x.months+' мес.</span><span>'+money(x.amount)+' · '+(STL[x.status]||x.status)+'</span></div>'}).join('')+'</div>';
+   return h};
+  var _ov2=overview;overview=function(){var u=planInfo&&planInfo.until,left=u?Math.ceil((new Date(u+'T12:00')-new Date(dk(0)+'T12:00'))/864e5):99;
+   return (plan!='s'&&left<=3&&left>=0?'<div class="card" style="margin-top:14px;border-color:var(--ac)"><b>Тариф «'+PL[plan].n+'» заканчивается '+(left==0?'сегодня':'через '+left+' дн.')+'</b><br><button class="btn sm" style="margin-top:8px" onclick="tab=\'p\';render()">Продлить</button></div>':'')+_ov2()};
  }
 }
 window.craftDb={site:SITE,rpc:rpc,enablePush:window.enablePush};
