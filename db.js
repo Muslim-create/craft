@@ -154,7 +154,7 @@ if(SITE=='client'){
   }).then(function(){return Promise.all([fetchAll(),rpc('get_masters',{}),rpc('get_shop_off',{}).catch(function(){return null}),rpc('get_services',{}).catch(function(){return null}),rpc('get_plan',{}).catch(function(){return null})])}).then(function(res){
    B=res[0];if(res[1])M=res[1];SHOP=res[2]||[];if(res[3]&&res[3].length)setSvc(res[3]);applyPlan(res[4]);
    known=true;role=SITE=='owner'?'o':'a';tab=SITE=='owner'?'o':'z';pin='';err='';
-  }).catch(function(e){PIN='';var m=e.message||'';err=m=='locked'?'Слишком много попыток. Подождите 15 минут.':m=='bad'?'Неверный номер или PIN':m=='not_owner'?'Этот вход только для владельца':'Нет связи с базой. Проверьте интернет.'}).then(render)};
+  }).catch(function(e){PIN='';var m=e.message||'';err=m=='locked'?'Слишком много попыток. Подождите 15 минут.':m=='bad'?'Неверный номер или PIN':m=='not_owner'?'Этот вход только для владельца':e.status?'Ошибка базы: '+m.slice(0,150)+'. Скорее всего, не выполнен нужный SQL-файл.':'Нет связи с базой. Проверьте интернет.'}).then(render)};
  setInterval(function(){refresh(false)},15000);
  document.addEventListener('visibilitychange',function(){if(!document.hidden)refresh(false)});
 
